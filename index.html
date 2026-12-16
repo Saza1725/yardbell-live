@@ -428,12 +428,23 @@
     $("mapWrap").style.display = on ? "none" : "flex";
     if (!on) setTimeout(() => map.invalidateSize(), 50);
   }
+  function preTiles(){
+    setMode(EV.route);
+    if (!EV.route) return;
+    const L0 = RT ? RT.len : 0;
+    $("lap").textContent = "0,00"; $("lkm").textContent = L0 ? km(L0) : "–"; $("tkm").textContent = "0 %";
+    $("pace").textContent = "–"; $("goal").textContent = "–"; $("tot").textContent = "–";
+    $("elLbl").textContent = "Laufzeit"; $("el").textContent = "–"; $("progI").style.width = "0%";
+    $("nav").style.display = "none"; $("warn").style.display = "none"; routeProgress(0);
+  }
   function render(){
     mapGate(Date.now()/1000);
     const now = Date.now()/1000;
     const pill = $("pill"), cd = $("cd");
-    if (R && (!S || ended || S.st === "fin") && (!S || R.t > S.t)) {
-      const lag = now - R.t, gone = lag > 150;
+    const ps00 = preStart(now);
+    if (R && (!S || ended || S.st === "fin") && (!S || R.t > S.t) && !(ps00 && now - R.t > 600)) {
+      const lag = now - R.t, gone = lag > 300;
+      if (!S || ended || S.st === "fin") preTiles();
       pill.textContent = gone ? "UHR NICHT VERBUNDEN" : (R.armed ? "WARTET AUF START · " : "UHR BEREIT · ") + (R.gps >= 3 ? "GPS ✓" : "GPS SUCHT");
       pill.className = "pill " + (gone ? "" : R.armed ? "pause" : "");
       $("cdLbl").textContent = gone ? "Uhr meldet sich nicht" : GPSQ[R.gps] + (R.batt != null ? " · Akku " + R.batt + " %" : "");
@@ -446,9 +457,12 @@
       bigSet(gone ? (ps ? "Bald geht's los" : "Uhr noch nicht verbunden") : "Gleich geht's los", ps ? ps[0] : "Start", ps ? ps[1] : "--:--", "", "–", "–");
       return;
     }
-    const ps0 = preStart(now);
-    setMode(S ? (S.rt && !(ps0 && (ended || S.st === "fin"))) : EV.route);
-    if (!S || (ps0 && (ended || S.st === "fin") && S.startT < RACE_T - 6*3600)) {   // noch kein Rennen (alte Trainings ignorieren)
+    const ps0 = ps00;
+    // vor dem Start: alte Tests/Trainings ignorieren, außer es läuft gerade wirklich etwas (Daten jünger als 15 Min.)
+    const preEv = ps0 && S && S.startT < RACE_T - 6*3600 && !(S.st === "run" && !ended && now - S.t < 900);
+    setMode((!S || preEv) ? EV.route : S.rt);
+    if (!S || preEv) {   // noch kein Rennen
+      preTiles();
       pill.textContent = "WARTET AUF START"; pill.className = "pill";
       $("cdLbl").textContent = ps0 ? ps0[0] : (RACE_T ? "Start erfolgt – warte auf Daten der Uhr" : "Nächster Lauf · " + EV.title);
       $("cd").className = "num"; $("cd").textContent = ps0 ? ps0[1] : (RACE_T ? "--:--" : EV.when.replace(/^\S+ /, ""));
