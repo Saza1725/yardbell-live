@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yardbell Live</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Live dabei beim Backyard Ultra Warendorf: Countdown zur nächsten Glocke, Runden, Kilometer und Karte.">
+<meta name="description" content="Sascha läuft live: Position, Kilometer, Rest bis zum Ziel und Karte.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sascha läuft live · Backyard Ultra Warendorf">
-<meta property="og:description" content="Countdown zur nächsten Glocke, Runden, Kilometer und Karte – live. Start 22.11.2026 um 08:00 Uhr.">
+<meta property="og:title" content="Sascha läuft live · Yardbell">
+<meta property="og:description" content="Live dabei: Karte, gelaufene Kilometer und Rest bis zum Ziel. Nächster Lauf: Essen → Ahlen, 81 km, Mo 04.01.2027.">
 <meta property="og:image" content="https://saza1725.github.io/yardbell-live/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -105,6 +105,10 @@
   .bt .v{font-size:clamp(34px,8vw,90px);font-weight:800}
   #bClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px}
   #bSound{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px}
+  #nav{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+  #nav b{color:var(--org)}
+  .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--org);width:0}
   #conf{position:fixed;inset:0;pointer-events:none;z-index:3000}
   #inst{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--mut)}
   #inst b{color:var(--txt)}
@@ -141,7 +145,7 @@
     </div>
   </header>
   <main>
-    <div id="pre"><div><div class="pt">Backyard Ultra Warendorf · So 22.11.2026</div><div class="pb">Start <b>08:00</b> Uhr</div><div class="ps">Die Live-Karte erscheint ab <b>07:45 Uhr</b>.<br>Countdown, Runden und Kilometer starten mit dem Lauf.</div></div></div><div id="mapWrap"><div id="map" style="flex:1"></div><div id="priv"><div><b>Standort verborgen</b><br>Die Karte zeigt nur Positionen an der Rennstrecke in Warendorf.</div></div></div>
+    <div id="pre"><div><div class="pt" id="preT">Nächster Lauf</div><div class="pb" id="preB">–</div><div class="ps" id="preS">Die Live-Karte erscheint, sobald der Lauf beginnt.</div></div></div><div id="mapWrap"><div id="map" style="flex:1"></div><div id="priv"><div><b>Standort verborgen</b><br><span id="privT">Die Karte zeigt nur Positionen an der Strecke.</span></div></div></div>
     <div class="panel">
       <div id="warn"></div>
       <div class="hero">
@@ -154,12 +158,14 @@
           <div id="el" class="num">--:--</div>
         </div>
       </div>
+      <div id="progW" class="prog" style="display:none"><i id="progI"></i></div>
+      <div id="nav"></div>
       <div class="grid">
-        <div class="tile"><div class="lbl">Runde</div><div class="v num" id="lap">–</div></div>
-        <div class="tile"><div class="lbl">Runden-km</div><div class="v num" id="lkm">–</div></div>
-        <div class="tile"><div class="lbl">Gesamt-km</div><div class="v num" id="tkm">–</div></div>
+        <div class="tile"><div class="lbl" id="l1">Runde</div><div class="v num" id="lap">–</div></div>
+        <div class="tile"><div class="lbl" id="l2">Runden-km</div><div class="v num" id="lkm">–</div></div>
+        <div class="tile"><div class="lbl" id="l3">Gesamt-km</div><div class="v num" id="tkm">–</div></div>
         <div class="tile"><div class="lbl">Ø Pace</div><div class="v num" id="pace">–</div></div>
-        <div class="tile"><div class="lbl">Rundenziel</div><div class="v num" id="goal">–</div></div>
+        <div class="tile"><div class="lbl" id="l5">Rundenziel</div><div class="v num" id="goal">–</div></div>
         <div class="tile"><div class="lbl">Gesamtzeit</div><div class="v num" id="tot">–</div></div>
       </div>
       <details id="lapsBox"><summary>RUNDENZEITEN</summary><table id="laps"></table></details>
@@ -176,8 +182,8 @@
   <div id="bCdL">Nächste Glocke in</div>
   <div id="bCd" class="num">--:--</div>
   <div class="brow">
-    <div class="bt"><div class="lbl">Runde</div><div class="v num" id="bLap">–</div></div>
-    <div class="bt"><div class="lbl">Kilometer</div><div class="v num" id="bKm">–</div></div>
+    <div class="bt"><div class="lbl" id="bL1">Runde</div><div class="v num" id="bLap">–</div></div>
+    <div class="bt"><div class="lbl" id="bL2">Kilometer</div><div class="v num" id="bKm">–</div></div>
   </div>
 </div>
 <canvas id="conf"></canvas>
@@ -243,8 +249,72 @@
   let lastRecv = 0;
   let lastId = "all";
   let booted = false;
-  // ---------- Renn-Start (Countdown bis zum Start) ----------
-  const RACE_T = Date.UTC(2026, 10, 22, 7, 0, 0) / 1000;   // 22.11.2026 08:00 Uhr (MEZ)
+  // ---------- Nächstes Ereignis (event.json im selben Ordner) ----------
+  // {"title":"…","when":"Mo 04.01.2027","start":"2027-01-04T07:00:00+01:00" oder null,"route":"essen-ahlen","zone":null}
+  let EV = { title: "Backyard Ultra Warendorf", when: "So 22.11.2026", start: "2026-11-22T08:00:00+01:00", route: null,
+             zone: { lat: 51.939985, lon: 7.992005, r: 4000 } };
+  let RACE_T = Date.parse(EV.start) / 1000;
+  // ---------- Strecken (routes/<id>.json): Punkte [lat, lon, Höhe, m], Hinweise [m, Text, Winkel] ----------
+  const ROUTES = {};
+  let RT = null;            // aktive Strecke
+  let routeLine = null, routeDone = null, finMk = null, stMk = null;
+  async function loadRoute(id){
+    if (!id) return null;
+    if (ROUTES[id]) return ROUTES[id];
+    try {
+      const r = await fetch("routes/" + id + ".json", { cache: "no-cache" });
+      if (!r.ok) return null;
+      const j = await r.json(); ROUTES[id] = j; return j;
+    } catch(e){ return null; }
+  }
+  function showRoute(r){
+    if (!r || RT === r) return;
+    RT = r;
+    if (routeLine) map.removeLayer(routeLine);
+    if (routeDone) map.removeLayer(routeDone);
+    if (finMk) map.removeLayer(finMk);
+    if (stMk) map.removeLayer(stMk);
+    const ll = r.pts.map(p => [p[0], p[1]]);
+    routeLine = L.polyline(ll, { color: "#1f6feb", weight: 5, opacity: .55 }).addTo(map);
+    routeDone = L.polyline([], { color: "#e0660f", weight: 6, opacity: .95 }).addTo(map);
+    stMk = L.circleMarker(ll[0], { radius: 7, color: "#fff", weight: 3, fillColor: "#262626", fillOpacity: 1 }).addTo(map).bindTooltip("Start");
+    finMk = L.circleMarker(ll[ll.length-1], { radius: 8, color: "#fff", weight: 3, fillColor: "#70d49a", fillOpacity: 1 }).addTo(map).bindTooltip("Ziel");
+    if (!fitted) map.fitBounds(routeLine.getBounds(), { padding: [20,20] });
+    track.setStyle({ opacity: 0 });              // im Strecken-Modus zeigt die Strecke selbst den Fortschritt
+  }
+  // Punkt der Strecke bei Strecken-Meter m
+  function routeAt(m){
+    const p = RT.pts; let lo = 0, hi = p.length - 1;
+    if (m <= 0) return [p[0][0], p[0][1]];
+    if (m >= p[hi][3]) return [p[hi][0], p[hi][1]];
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (p[mid][3] <= m) lo = mid; else hi = mid; }
+    const f = (m - p[lo][3]) / Math.max(1, p[hi][3] - p[lo][3]);
+    return [p[lo][0] + (p[hi][0] - p[lo][0]) * f, p[lo][1] + (p[hi][1] - p[lo][1]) * f];
+  }
+  function routeProgress(m){
+    if (!RT || !routeDone) return;
+    const out = []; for (const p of RT.pts) { if (p[3] > m) break; out.push([p[0], p[1]]); }
+    out.push(routeAt(m)); routeDone.setLatLngs(out);
+  }
+  function nearRoute(p){            // Datenschutz: nur Punkte bis 1 km neben der Strecke zeigen
+    if (!RT) return false;
+    const k = Math.cos(p[0] * Math.PI / 180) * 111320;
+    for (const q of RT.pts) { if (Math.hypot((q[1]-p[1]) * k, (q[0]-p[0]) * 111320) < 1000) return true; }
+    return false;
+  }
+  async function loadEvent(){
+    try {
+      const r = await fetch("event.json", { cache: "no-cache" });
+      if (r.ok) { const j = await r.json(); EV = Object.assign({ zone: null, route: null, start: null }, j); }
+    } catch(e){}
+    RACE_T = EV.start ? Date.parse(EV.start) / 1000 : 0;
+    $("preT").textContent = EV.title + " · " + EV.when;
+    $("preB").innerHTML = EV.start ? "Start <b>" + new Date(EV.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + "</b> Uhr"
+                                   : "<b>" + EV.when + "</b>";
+    $("preS").innerHTML = EV.route ? "Die Strecke ist schon auf der Karte. Sobald Sascha startet, siehst du hier live, wo er ist, wie viel er gelaufen ist und wie viel noch fehlt."
+                                   : "Countdown, Runden und Kilometer starten mit dem Lauf.";
+    if (EV.route) showRoute(await loadRoute(EV.route));
+  }
   function fmtStart(sec){
     sec = Math.max(0, Math.round(sec));
     const d = Math.floor(sec / 86400), r = sec % 86400;
@@ -252,8 +322,8 @@
     return d > 0 ? d + (d === 1 ? " Tag " : " Tage ") + t : fmt(sec);
   }
   function preStart(now){       // Countdown zeigen? → [Beschriftung, Wert] oder null
-    if (now >= RACE_T) return null;
-    return ["Start Backyard Warendorf in", fmtStart(RACE_T - now)];
+    if (!RACE_T || now >= RACE_T) return null;
+    return ["Start " + EV.title + " in", fmtStart(RACE_T - now)];
   }      // erst nach dem Verlauf feiern
   let R = null;            // letzte Bereit-Meldung der Uhr
   const GPSQ = ["GPS sucht …", "GPS sucht …", "GPS schwach", "GPS ok", "GPS gut"];
@@ -262,8 +332,10 @@
     const p = msg.split("|");
     if (p[0] !== "v1") return null;
     if (p[1] === "end") return { st: "end", t: +p[2], pts: ptsOf(p[3]) };
-    if (p[1] === "rdy") return { st: "rdy", t: +p[2], gps: +p[3] || 0, raceM: +p[4], batt: p[7] === "" || p[7] == null ? null : +p[7], armed: p[8] === "1" };
-    return {
+    if (p[1] === "rdy") return { st: "rdy", t: +p[2], gps: +p[3] || 0, raceM: +p[4], batt: p[7] === "" || p[7] == null ? null : +p[7], armed: p[8] === "1",
+                                 rt: p[9] === "rt" ? p[10] : null, toStart: p[9] === "rt" ? +p[11] : null };
+    const rt = p.length > 29 && p[21] === "rt" ? { id: p[22], len: +p[23], m: +p[24], off: +p[25], navT: +p[26], nav: p[27], nd: +p[28], ntx: p[29] } : null;
+    return { rt,
       st: p[1], t: +p[2], startT: +p[3], iv: +p[4], lap: +p[5], max: +p[6],
       lapM: +p[7], curM: +p[8], totM: +p[9], el: +p[10], pace: +p[11], race: p[12] === "1",
       dur: p[13] ? p[13].split(",").map(Number) : [], pts: ptsOf(p[14])
@@ -284,6 +356,8 @@
 
   function apply(d){
     if (!d) return;
+    const rid = d.rt ? (d.rt.id || d.rt) : null;
+    if (rid && (!RT || RT.id !== rid)) loadRoute(rid).then(r => { showRoute(r); render(); });
     if (d.st === "rdy") { if (!R || d.t >= R.t) R = d; if (S && d.t > S.t) ended = true; render(); return; }
     // verspätet erneut zugestellte ältere Datensätze nicht über den neuesten legen
     if (d.st !== "end" && S && d.startT === runStart && d.t < S.t) { addPts(d.pts); return; }
@@ -298,7 +372,8 @@
       }
       ended = false;
       if (booted && S && !ended) {
-        if (d.lap > S.lap || (S.st === "wait" && d.st === "run")) celebrate(d.lap);
+        if (d.rt) { if (d.st === "fin" && S.st !== "fin") celebrate(2); }
+        else if (d.lap > S.lap || (S.st === "wait" && d.st === "run")) celebrate(d.lap);
       } else if (booted && !S && d.st === "run") celebrate(d.lap);
       S = d;
       addPts(d.pts);
@@ -307,8 +382,9 @@
   }
 
   // ---------- Datenschutz-Zone: nur Punkte rund um die Strecke Warendorf ----------
-  const ZONE = { lat: 51.939985, lon: 7.992005, r: 4000 };   // Start/Ziel, 4 km Umkreis
   function inZone(p){
+    if (S && S.rt || (!S && RT)) return nearRoute(p);
+    const ZONE = EV.zone; if (!ZONE) return true;
     const dy = (p[0] - ZONE.lat) * 111320, dx = (p[1] - ZONE.lon) * 111320 * Math.cos(ZONE.lat * Math.PI / 180);
     return Math.hypot(dx, dy) <= ZONE.r;
   }
@@ -323,10 +399,11 @@
     pts.forEach(p => track.addLatLng(p));
     const all = track.getLatLngs();
     const last = all[all.length - 1];
-    if (!startMk) startMk = L.circleMarker(all[0], { radius: 6, color: "#fff", weight: 3, fillColor: "#262626", fillOpacity: 1 }).addTo(map).bindTooltip("Start");
+    if (!startMk && !RT) startMk = L.circleMarker(all[0], { radius: 6, color: "#fff", weight: 3, fillColor: "#262626", fillOpacity: 1 }).addTo(map).bindTooltip("Start");
     if (!me) me = L.marker(last, { icon: meIcon, zIndexOffset: 1000 }).addTo(map);
     me.setLatLng(last);
-    if (!fitted && all.length > 1) { map.fitBounds(track.getBounds(), { padding: [30,30], maxZoom: 16 }); fitted = true; }
+    if (RT && !fitted) { map.setView(last, 14); fitted = true; }
+    else if (!fitted && all.length > 1) { map.fitBounds(track.getBounds(), { padding: [30,30], maxZoom: 16 }); fitted = true; }
     else if (follow) map.panTo(last);
   }
 
@@ -341,11 +418,11 @@
   const pace = s => s > 0 ? Math.floor(s/60) + ":" + two(s%60) + "<small>/km</small>" : "–";
 
   // Karte erst ab 07:45 (15 min vor dem Start) – davor nur der Hinweis-Text
-  const MAP_T = RACE_T - 15 * 60;
   let gateOn = null;
   function mapGate(now){
-    const live = S && (S.st === "run" || S.st === "pause" || S.st === "wait") && S.startT > MAP_T - 6 * 3600;
-    const on = now < MAP_T && !live;
+    const MAP_T = RACE_T - 15 * 60;
+    const live = S && (S.st === "run" || S.st === "pause" || S.st === "wait") && (S.rt || S.startT > MAP_T - 6 * 3600);
+    const on = !EV.route && RACE_T > 0 && now < MAP_T && !live;
     if (on === gateOn) return; gateOn = on;
     $("pre").style.display = on ? "flex" : "none";
     $("mapWrap").style.display = on ? "none" : "flex";
@@ -362,6 +439,7 @@
       $("cdLbl").textContent = gone ? "Uhr meldet sich nicht" : GPSQ[R.gps] + (R.batt != null ? " · Akku " + R.batt + " %" : "");
       const ps = preStart(now);
       $("cd").className = "num"; $("cd").textContent = ps ? ps[1] : "--:--";
+      if (R.rt && R.armed && !gone && R.toStart != null && R.toStart >= 0) $("cdLbl").textContent += R.toStart <= 60 ? " · am Start" : " · " + km(R.toStart) + " km zum Start";
       if (ps) $("cdLbl").textContent = ps[0] + " · " + $("cdLbl").textContent;
       $("upd").textContent = "Uhr gemeldet vor " + fmt(lag);
       $("warn").style.display = "none";
@@ -369,16 +447,18 @@
       return;
     }
     const ps0 = preStart(now);
+    setMode(S ? (S.rt && !(ps0 && (ended || S.st === "fin"))) : EV.route);
     if (!S || (ps0 && (ended || S.st === "fin") && S.startT < RACE_T - 6*3600)) {   // noch kein Rennen (alte Trainings ignorieren)
       pill.textContent = "WARTET AUF START"; pill.className = "pill";
-      $("cdLbl").textContent = ps0 ? ps0[0] : "Start erfolgt – warte auf Daten der Uhr";
-      $("cd").className = "num"; $("cd").textContent = ps0 ? ps0[1] : "--:--";
+      $("cdLbl").textContent = ps0 ? ps0[0] : (RACE_T ? "Start erfolgt – warte auf Daten der Uhr" : "Nächster Lauf · " + EV.title);
+      $("cd").className = "num"; $("cd").textContent = ps0 ? ps0[1] : (RACE_T ? "--:--" : EV.when.replace(/^\S+ /, ""));
       $("upd").textContent = lastRecv ? "Aktualisiert vor " + fmt(now - lastRecv) : "Warte auf Daten …";
       bigSet(ps0 ? "Bald geht's los" : "Gleich geht's los", ps0 ? ps0[0] : "Start", ps0 ? ps0[1] : "--:--", "", "–", "–");
       return;
     }
 
     const lag = now - S.t;                    // Sekunden seit Datensatz
+    if (S.rt) { renderRoute(now, lag); return; }
     let st = ended ? "end" : S.st;
     let label = "", cls = "", cdVal = 0, cdLbl = "Nächste Glocke in", el = S.el, elLbl = "Laufzeit Runde";
 
@@ -425,6 +505,63 @@
     const bTxt = st === "run" ? NAME + " läuft gerade" : st === "pause" ? NAME + " macht Pause"
                : st === "wait" ? "Gleich geht's los" : st === "fin" ? "Geschafft!" : "Lauf beendet";
     bigSet(bTxt, cdLbl, $("cd").textContent, cls, String(S.lap), km(S.totM));
+  }
+  // ---------- Strecken-Modus: gelaufen hoch, Rest runter ----------
+  let modeRt = null;
+  function setMode(rt){
+    rt = !!rt; if (rt === modeRt) return; modeRt = rt;
+    $("l1").textContent = rt ? "Gelaufen" : "Runde";
+    $("l2").textContent = rt ? "Rest" : "Runden-km";
+    $("l3").textContent = rt ? "Geschafft" : "Gesamt-km";
+    $("l5").textContent = rt ? "Ankunft ca." : "Rundenziel";
+    $("bL1").textContent = rt ? "Gelaufen km" : "Runde";
+    $("bL2").textContent = rt ? "Rest km" : "Kilometer";
+    $("lapsBox").style.display = rt ? "none" : "";
+    $("progW").style.display = rt ? "block" : "none";
+    if (!rt) $("nav").style.display = "none";
+  }
+  function renderRoute(now, lag){
+    const r = S.rt, st = ended ? "end" : S.st;
+    const total = r.len || (RT ? RT.len : 0);
+    const restM = Math.max(0, total - r.m);
+    const live = st === "run" || st === "pause" || st === "wait";
+    const el = st === "run" ? S.el + lag : S.el;
+    let label, cls = "";
+    if (st === "run") { label = "LIVE · LÄUFT"; cls = "run"; }
+    else if (st === "wait") label = "START GLEICH";
+    else if (st === "fin") { label = "IM ZIEL"; cls = "fin"; }
+    else label = "BEENDET";
+    $("pill").textContent = label; $("pill").className = "pill " + cls;
+    const fin = st === "fin";
+    $("cdLbl").textContent = fin ? "Geschafft" : "Noch bis " + (RT ? RT.name.split("→").pop().trim() : "zum Ziel");
+    $("cd").className = "num " + cls;
+    $("cd").textContent = fin ? km(S.totM) + " km" : km(restM) + " km";
+    $("elLbl").textContent = "Laufzeit"; $("el").textContent = fmt(el);
+    $("lap").textContent = km(S.totM);
+    $("lkm").textContent = fin ? "0,00" : km(restM);
+    const pc = total > 0 ? Math.min(100, Math.round(r.m / total * 100)) : 0;
+    $("tkm").textContent = (fin ? 100 : pc) + " %";
+    $("progI").style.width = (fin ? 100 : pc) + "%";
+    $("pace").innerHTML = S.totM > 200 ? pace(Math.round(el / (S.totM / 1000))) : "–";
+    if (fin) $("goal").textContent = new Date(S.t * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    else if (r.m > 1000 && el > 0) {
+      const eta = now + restM * (el / r.m);
+      $("goal").textContent = new Date(eta * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    } else $("goal").textContent = "–";
+    $("tot").textContent = fmt((live ? now : S.t) - S.startT);
+    const nv = $("nav");
+    if (live && r.off > 60) { nv.style.display = "block"; nv.innerHTML = "Gerade <b>" + Math.round(r.off) + " m neben der Strecke</b>"; }
+    else if (live && r.nd >= 0) { nv.style.display = "block"; nv.innerHTML = "Nächste Abbiegung: <b>" + (r.nd >= 1000 ? km(r.nd) + " km" : Math.round(r.nd / 10) * 10 + " m") + " " + r.ntx + "</b>"; }
+    else nv.style.display = "none";
+    routeProgress(fin ? total : r.m);
+    const w = $("warn");
+    if (live && lag > 420) {
+      w.style.display = "block";
+      w.textContent = "Seit " + fmt(lag) + " keine neuen Daten. Wahrscheinlich hat das Handy gerade kein Netz – die Uhr speichert weiter und schickt alles nach, sobald wieder Verbindung da ist.";
+    } else w.style.display = "none";
+    $("upd").textContent = lastRecv ? "Aktualisiert vor " + fmt(now - lastRecv) + " · Daten alle paar Minuten" : "Warte auf Daten …";
+    bigSet(fin ? "Geschafft!" : st === "run" ? NAME + " läuft gerade" : st === "wait" ? "Gleich geht's los" : "Lauf beendet",
+           fin ? "Im Ziel nach" : "Noch bis zum Ziel", fin ? fmt(el) : km(restM) + " km", cls, km(S.totM), fin ? "0" : km(restM));
   }
   function bigSet(t, l, c, cls, lap, k){
     $("bSt").textContent = t; $("bCdL").textContent = l; $("bCd").textContent = c;
@@ -523,7 +660,7 @@
     };
     es.onerror = () => { es.close(); setTimeout(connect, 5000); };
   }
-  history();
+  loadEvent().then(history);
 })();
 </script>
 </body>
