@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yardbell Live</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Sascha läuft live: Position, Kilometer, Rest bis zum Ziel und Karte.">
+<meta name="description" content="ONE MAN VS HIS MIND – Essen → Ahlen, 81 km nonstop. Live mitverfolgen.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sascha läuft live · Yardbell">
+<meta property="og:title" content="ONE MAN VS HIS MIND · Live">
 <meta property="og:description" content="Live dabei: Karte, gelaufene Kilometer und Rest bis zum Ziel. Nächster Lauf: Essen → Ahlen, 81 km, Mo 04.01.2027.">
 <meta property="og:image" content="https://saza1725.github.io/yardbell-live/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -22,6 +22,10 @@
 <meta name="apple-mobile-web-app-title" content="Yardbell Live">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@1,700;1,900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0e0e0f; --card:#18181a; --line:#2a2a2d; --txt:#f2f2f2; --mut:#9a9a9a;
@@ -109,6 +113,49 @@
   #nav b{color:var(--org)}
   .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
   .prog i{display:block;height:100%;background:var(--org);width:0}
+  /* ---------- Showbild vor dem Start ---------- */
+  #show{display:none;flex:1;min-height:440px;position:relative;overflow:hidden;align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(120% 80% at 50% 115%,rgba(224,102,15,.38),rgba(224,102,15,0) 55%),
+               radial-gradient(90% 60% at 50% -10%,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),#070708}
+  #show::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+  #showRoute{position:absolute;inset:6% 4%;width:92%;height:88%;opacity:.55}
+  #showRoute path{fill:none;stroke:#e0660f;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 6px rgba(224,102,15,.8));stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 7s ease-out .4s forwards}
+  #showRoute circle{fill:#fff}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .sh{position:relative;z-index:2;padding:28px 18px;max-width:900px}
+  .sh .kick{font:800 11px/1 Inter,sans-serif;letter-spacing:.42em;color:#bdbdbd;text-transform:uppercase;opacity:0;animation:up .9s .2s forwards}
+  .sh h1{margin:18px 0 6px;line-height:.86;text-transform:uppercase;font-weight:400}
+  .sh .l1{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(64px,19vw,168px);letter-spacing:.01em;color:#fff;
+    text-shadow:0 8px 40px rgba(0,0,0,.6);opacity:0;animation:up 1s .5s forwards}
+  .sh .vs{display:block;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:900;font-size:clamp(58px,15vw,124px);
+    color:#e0660f;text-transform:lowercase;margin:-.02em 0 -.08em;line-height:.9;text-shadow:0 0 30px rgba(224,102,15,.55);opacity:0;animation:pop .8s 1.1s forwards}
+  .sh .l2{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(64px,19vw,168px);letter-spacing:.01em;color:transparent;
+    -webkit-text-stroke:2px #fff;opacity:0;animation:up 1s 1.4s forwards}
+  .sh .rule{width:64px;height:3px;background:#e0660f;margin:22px auto 18px;border-radius:2px;opacity:0;animation:up .8s 1.8s forwards}
+  .sh .cdw{display:flex;gap:clamp(10px,4vw,26px);justify-content:center;opacity:0;animation:up .9s 2s forwards}
+  .sh .cdw div{min-width:58px}
+  .sh .cdw b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(34px,9vw,56px);line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+  .sh .cdw span{display:block;margin-top:6px;font:800 10px/1 Inter,sans-serif;letter-spacing:.3em;color:#8d8d8d}
+  .sh .when{margin-top:18px;font:700 13px/1.5 Inter,sans-serif;letter-spacing:.24em;color:#d8d8d8;text-transform:uppercase;opacity:0;animation:up .9s 2.2s forwards}
+  .sh .when i{font-style:normal;color:#e0660f}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  /* ---------- 3D-Verfolgung ---------- */
+  #m3d{position:absolute;inset:0;display:none;background:#0b0f14}
+  #hud{position:absolute;left:0;right:0;top:0;display:none;z-index:5;pointer-events:none;padding:14px 12px 46px;
+    background:linear-gradient(#0b1220f2 0%,#0b1220c0 55%,#0b122000 100%);text-align:center}
+  #hud .ht{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.06em;color:#fff}
+  #hud .ht i{font-family:"Playfair Display",Georgia,serif;font-weight:900;color:#e0660f;text-transform:lowercase;padding:0 .18em}
+  #hud .hs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+  #hud .hs small{display:block;font:800 10px/1 Inter,sans-serif;letter-spacing:.16em;color:#c8d0dc;text-transform:uppercase}
+  #hud .hs b{display:block;font:800 30px/1.1 Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums;margin-top:4px}
+  #hud .hs em{font:700 11px/1 Inter,sans-serif;font-style:normal;color:#c8d0dc}
+  #viewBtn,#replayBtn{position:absolute;z-index:6;bottom:40px;font:800 11px/1 Inter,sans-serif;letter-spacing:.14em;padding:9px 12px;border-radius:99px;
+    border:1px solid #ffffff40;background:#000000a0;color:#fff;display:none}
+  #viewBtn{right:12px} #replayBtn{left:12px}
+  .dot3d{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #e0660f;box-shadow:0 0 0 6px rgba(224,102,15,.35),0 2px 8px #000}
   #conf{position:fixed;inset:0;pointer-events:none;z-index:3000}
   #inst{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--mut)}
   #inst b{color:var(--txt)}
@@ -145,7 +192,16 @@
     </div>
   </header>
   <main>
-    <div id="pre"><div><div class="pt" id="preT">Nächster Lauf</div><div class="pb" id="preB">–</div><div class="ps" id="preS">Die Live-Karte erscheint, sobald der Lauf beginnt.</div></div></div><div id="mapWrap"><div id="map" style="flex:1"></div><div id="priv"><div><b>Standort verborgen</b><br><span id="privT">Die Karte zeigt nur Positionen an der Strecke.</span></div></div></div>
+    <div id="pre"><div><div class="pt" id="preT">Nächster Lauf</div><div class="pb" id="preB">–</div><div class="ps" id="preS">Die Live-Karte erscheint, sobald der Lauf beginnt.</div></div></div><div id="show"><svg id="showRoute" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="sh"><div class="kick" id="shKick">Essen → Ahlen · 81 km · nonstop</div>
+        <h1><span class="l1">One man</span><span class="vs">vs</span><span class="l2">his mind</span></h1>
+        <div class="rule"></div>
+        <div class="cdw" id="shCd"><div><b id="cdD">00</b><span>Tage</span></div><div><b id="cdH">00</b><span>Std</span></div><div><b id="cdM">00</b><span>Min</span></div><div><b id="cdS">00</b><span>Sek</span></div></div>
+        <div class="when" id="shWhen">Mo 04.01.2027 <i>·</i> 00:00 Uhr</div></div></div>
+    <div id="mapWrap"><div id="map" style="flex:1"></div><div id="m3d"></div>
+      <div id="hud"><div class="ht">ONE MAN <i>vs</i> HIS MIND</div>
+        <div class="hs"><div><small>Gelaufen</small><b id="h1">0,0</b><em>km</em></div><div><small>Höhenmeter</small><b id="h2">0</b><em>m</em></div><div><small>Bis Ahlen</small><b id="h3">0,0</b><em>km</em></div></div></div>
+      <button id="replayBtn">▶ RÜCKBLICK</button><button id="viewBtn">KARTE</button><div id="priv"><div><b>Standort verborgen</b><br><span id="privT">Die Karte zeigt nur Positionen an der Strecke.</span></div></div></div>
     <div class="panel">
       <div id="warn"></div>
       <div class="hero">
@@ -280,6 +336,7 @@
     stMk = L.circleMarker(ll[0], { radius: 7, color: "#fff", weight: 3, fillColor: "#262626", fillOpacity: 1 }).addTo(map).bindTooltip("Start");
     finMk = L.circleMarker(ll[ll.length-1], { radius: 8, color: "#fff", weight: 3, fillColor: "#70d49a", fillOpacity: 1 }).addTo(map).bindTooltip("Ziel");
     if (!fitted) map.fitBounds(routeLine.getBounds(), { padding: [20,20] });
+    showRouteSvg(r); gain = null;
     track.setStyle({ opacity: 0 });              // im Strecken-Modus zeigt die Strecke selbst den Fortschritt
   }
   // Punkt der Strecke bei Strecken-Meter m
@@ -296,6 +353,134 @@
     const out = []; for (const p of RT.pts) { if (p[3] > m) break; out.push([p[0], p[1]]); }
     out.push(routeAt(m)); routeDone.setLatLngs(out);
   }
+  // ---------- Showbild ----------
+  function showRouteSvg(r){
+    const svg = $("showRoute"); if (!svg || !r) return;
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const k = Math.cos(r.pts[0][0] * Math.PI / 180);
+    const P = r.pts.map(p => [p[1] * k, -p[0]]);
+    for (const [x, y] of P) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }
+    const W = 1000, H = Math.round(1000 * (d - c) / (b - a)), sc = W / (b - a);
+    const dd = P.map((p, i) => (i ? "L" : "M") + ((p[0] - a) * sc).toFixed(1) + " " + ((p[1] - c) * sc).toFixed(1)).join("");
+    svg.setAttribute("viewBox", "-20 -20 " + (W + 40) + " " + (H + 40));
+    const e = P[P.length - 1];
+    svg.innerHTML = '<path d="' + dd + '"/><circle cx="0" cy="' + ((P[0][1]-c)*sc).toFixed(1) + '" r="7"/><circle cx="' + ((e[0]-a)*sc).toFixed(1) + '" cy="' + ((e[1]-c)*sc).toFixed(1) + '" r="7" style="fill:#e0660f"/>';
+    const pth = svg.querySelector("path"); pth.style.setProperty("--len", Math.ceil(pth.getTotalLength()));
+    svg.querySelector("circle").setAttribute("cx", ((P[0][0]-a)*sc).toFixed(1));
+  }
+  let heroOn = null;
+  function setHero(on){
+    on = !!on && !!EV.route;
+    if (on === heroOn) return; heroOn = on;
+    $("show").style.display = on ? "flex" : "none";
+    document.querySelector(".panel .hero").style.display = on ? "none" : "";
+    $("progW").style.visibility = on ? "hidden" : "visible";
+    if (on) { $("mapWrap").style.display = "none"; $("pre").style.display = "none"; }
+    else { $("mapWrap").style.display = "flex"; setTimeout(() => { map.invalidateSize(); if (m3) m3.resize(); }, 60); }
+  }
+  function heroTick(now){
+    if (!heroOn) return;
+    let x = Math.max(0, Math.floor(RACE_T - now)); if (!RACE_T) x = 0;
+    const two2 = n => String(n).padStart(2, "0");
+    $("cdD").textContent = two2(Math.floor(x / 86400)); $("cdH").textContent = two2(Math.floor(x % 86400 / 3600));
+    $("cdM").textContent = two2(Math.floor(x % 3600 / 60)); $("cdS").textContent = two2(x % 60);
+  }
+  // ---------- 3D-Verfolgung (MapLibre, Luftbild, Kamera fährt mit) ----------
+  let m3 = null, m3ready = false, m3mk = null, view3d = true, gain = null, live3 = null, replay = null;
+  function gainAt(m){
+    if (!RT) return 0;
+    if (!gain) { gain = [0]; let acc = 0, last = RT.pts[0][2];
+      for (let i = 1; i < RT.pts.length; i++) { const e = RT.pts[i][2]; if (e - last >= 2) { acc += e - last; last = e; } else if (last - e >= 2) last = e; gain.push(acc); } }
+    let i = 0; while (i < RT.pts.length - 1 && RT.pts[i + 1][3] <= m) i++;
+    return Math.round(gain[i]);
+  }
+  function bearingAt(m){
+    const a = routeAt(m), b = routeAt(Math.min(RT.len, m + 160));
+    if (a[0] === b[0] && a[1] === b[1]) return null;
+    const y = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), x = b[0] - a[0];
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  function init3d(){
+    if (m3 || !window.maplibregl || !RT) return;
+    try {
+      m3 = new maplibregl.Map({ container: "m3d", attributionControl: { compact: true },
+        style: { version: 8, sources: { sat: { type: "raster", tileSize: 256, maxzoom: 19,
+                   tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+                   attribution: "Luftbild © Esri, Maxar, Earthstar Geographics" } },
+                 layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b0f14" } }, { id: "sat", type: "raster", source: "sat" }],
+                 sky: { "sky-color": "#1b2a44", "horizon-color": "#8aa2c0", "fog-color": "#a8b7c9", "sky-horizon-blend": .6, "horizon-fog-blend": .5, "fog-ground-blend": .6 } },
+        center: [RT.pts[0][1], RT.pts[0][0]], zoom: 15.2, pitch: 62, bearing: 30, maxPitch: 78, interactive: true });
+      m3.on("load", () => {
+        m3.addSource("rt", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: RT.pts.map(p => [p[1], p[0]]) } } });
+        m3.addSource("done", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: [] } } });
+        m3.addLayer({ id: "rt-glow", type: "line", source: "rt", paint: { "line-color": "#ffffff", "line-width": 7, "line-opacity": .35, "line-blur": 2 } });
+        m3.addLayer({ id: "done-case", type: "line", source: "done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#3a1200", "line-width": 11 } });
+        m3.addLayer({ id: "done", type: "line", source: "done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ff5a14", "line-width": 7 } });
+        const el = document.createElement("div"); el.className = "dot3d";
+        m3mk = new maplibregl.Marker({ element: el }).setLngLat([RT.pts[0][1], RT.pts[0][0]]).addTo(m3);
+        m3ready = true;
+      });
+      m3.on("dragstart", () => { if (live3) live3.free = Date.now(); });
+    } catch(e) { m3 = null; }
+  }
+  function setDone3(m){
+    if (!m3ready) return;
+    const out = []; for (const p of RT.pts) { if (p[3] > m) break; out.push([p[1], p[0]]); }
+    const e = routeAt(m); out.push([e[1], e[0]]);
+    m3.getSource("done").setData({ type: "Feature", geometry: { type: "LineString", coordinates: out } });
+    m3mk.setLngLat([e[1], e[0]]);
+  }
+  function cam3(m, dur){
+    const e = routeAt(m), br = bearingAt(m);
+    const opt = { center: [e[1], e[0]], duration: dur, easing: t => t };
+    if (br != null) opt.bearing = br;
+    m3.easeTo(opt);
+  }
+  function hud(m){
+    $("h1").textContent = (m / 1000).toFixed(1).replace(".", ",");
+    $("h2").textContent = gainAt(m);
+    $("h3").textContent = (Math.max(0, RT.len - m) / 1000).toFixed(1).replace(".", ",");
+  }
+  function set3dVisible(on){
+    $("m3d").style.display = on ? "block" : "none";
+    $("hud").style.display = on ? "block" : "none";
+    $("map").style.visibility = on ? "hidden" : "visible";
+    $("viewBtn").style.display = RT ? "block" : "none";
+    $("replayBtn").style.display = on && RT ? "block" : "none";
+    $("viewBtn").textContent = on ? "KARTE" : "3D";
+    if (on && m3) setTimeout(() => m3.resize(), 30); else setTimeout(() => map.invalidateSize(), 30);
+  }
+  // live3 = { m, t, v, total, run } – Stand der Uhr + Tempo; dazwischen wird weich weitergerechnet
+  function frame3(){
+    if (!m3ready || !view3d || !RT || heroOn) return;
+    const now = Date.now();
+    if (replay) {
+      const p = Math.min(1, (now - replay.t0) / replay.dur), m = replay.to * (p * p * (3 - 2 * p));
+      setDone3(m); hud(m); cam3(m, 0);
+      if (p >= 1) { replay = null; }
+      return;
+    }
+    if (!live3) return;
+    let m = live3.m;
+    if (live3.run && live3.v > 0) m = Math.min(live3.total, live3.m + live3.v * Math.min(600, now / 1000 - live3.t));
+    setDone3(m); hud(m);
+    if (!live3.free || now - live3.free > 20000) { live3.free = 0; cam3(m, 900); }
+  }
+  function startReplay(){
+    if (!m3ready || !live3) return;
+    m3.jumpTo({ center: [RT.pts[0][1], RT.pts[0][0]], zoom: 14.6, pitch: 62 });
+    replay = { t0: Date.now(), dur: Math.min(16000, 4000 + live3.m / 6), to: live3.m };
+  }
+  function update3d(r, st, el, now){
+    init3d();
+    const total = r.len || RT.len;
+    const run = st === "run" && !ended;
+    const v = r.m > 200 && el > 0 ? r.m / el : 0;
+    const first = !live3;
+    live3 = Object.assign(live3 || {}, { m: st === "fin" ? total : r.m, t: S.t, v, total, run });
+    if (first) { const go = () => { if (m3ready) { if (live3.m > 300) startReplay(); } else setTimeout(go, 300); }; go(); }
+    set3dVisible(view3d);
+  }
+  setInterval(frame3, 1000);
   function nearRoute(p){            // Datenschutz: nur Punkte bis 1 km neben der Strecke zeigen
     if (!RT) return false;
     const k = Math.cos(p[0] * Math.PI / 180) * 111320;
@@ -314,6 +499,9 @@
     $("preS").innerHTML = EV.route ? "Die Strecke ist schon auf der Karte. Sobald Sascha startet, siehst du hier live, wo er ist, wie viel er gelaufen ist und wie viel noch fehlt."
                                    : "Countdown, Runden und Kilometer starten mit dem Lauf.";
     if (EV.route) showRoute(await loadRoute(EV.route));
+    if (RT) $("shKick").textContent = EV.title + " · " + (RT.len / 1000).toFixed(0) + " km · nonstop";
+    if (EV.start) $("shWhen").innerHTML = EV.when + " <i>·</i> " + EV.start.slice(11, 16) + " Uhr";
+    else $("shWhen").textContent = EV.when;
   }
   function fmtStart(sec){
     sec = Math.max(0, Math.round(sec));
@@ -423,6 +611,7 @@
     const MAP_T = RACE_T - 15 * 60;
     const live = S && (S.st === "run" || S.st === "pause" || S.st === "wait") && (S.rt || S.startT > MAP_T - 6 * 3600);
     const on = !EV.route && RACE_T > 0 && now < MAP_T && !live;
+    if (EV.route) return;
     if (on === gateOn) return; gateOn = on;
     $("pre").style.display = on ? "flex" : "none";
     $("mapWrap").style.display = on ? "none" : "flex";
@@ -430,6 +619,7 @@
   }
   function preTiles(){
     setMode(EV.route);
+    setHero(true); heroTick(Date.now() / 1000);
     if (!EV.route) return;
     const L0 = RT ? RT.len : 0;
     $("lap").textContent = "0,00"; $("lkm").textContent = L0 ? km(L0) : "–"; $("tkm").textContent = "0 %";
@@ -473,6 +663,7 @@
 
     const lag = now - S.t;                    // Sekunden seit Datensatz
     if (S.rt) { renderRoute(now, lag); return; }
+    setHero(false); set3dVisible(false);
     let st = ended ? "end" : S.st;
     let label = "", cls = "", cdVal = 0, cdLbl = "Nächste Glocke in", el = S.el, elLbl = "Laufzeit Runde";
 
@@ -535,6 +726,7 @@
     if (!rt) $("nav").style.display = "none";
   }
   function renderRoute(now, lag){
+    setHero(false);
     const r = S.rt, st = ended ? "end" : S.st;
     const total = r.len || (RT ? RT.len : 0);
     const restM = Math.max(0, total - r.m);
@@ -568,13 +760,14 @@
     else if (live && r.nd >= 0) { nv.style.display = "block"; nv.innerHTML = "Nächste Abbiegung: <b>" + (r.nd >= 1000 ? km(r.nd) + " km" : Math.round(r.nd / 10) * 10 + " m") + " " + r.ntx + "</b>"; }
     else nv.style.display = "none";
     routeProgress(fin ? total : r.m);
+    if (RT) update3d(r, st, st === "run" ? S.el + lag : S.el, now);
     const w = $("warn");
     if (live && lag > 420) {
       w.style.display = "block";
       w.textContent = "Seit " + fmt(lag) + " keine neuen Daten. Wahrscheinlich hat das Handy gerade kein Netz – die Uhr speichert weiter und schickt alles nach, sobald wieder Verbindung da ist.";
     } else w.style.display = "none";
     $("upd").textContent = lastRecv ? "Aktualisiert vor " + fmt(now - lastRecv) + " · Daten alle paar Minuten" : "Warte auf Daten …";
-    bigSet(fin ? "Geschafft!" : st === "run" ? NAME + " läuft gerade" : st === "wait" ? "Gleich geht's los" : "Lauf beendet",
+    bigSet(fin ? "Geschafft!" : st === "run" ? "One man vs his mind" : st === "wait" ? "Gleich geht's los" : "Lauf beendet",
            fin ? "Im Ziel nach" : "Noch bis zum Ziel", fin ? fmt(el) : km(restM) + " km", cls, km(S.totM), fin ? "0" : km(restM));
   }
   function bigSet(t, l, c, cls, lap, k){
@@ -674,6 +867,9 @@
     };
     es.onerror = () => { es.close(); setTimeout(connect, 5000); };
   }
+  $("viewBtn").onclick = () => { view3d = !view3d; set3dVisible(view3d); };
+  $("replayBtn").onclick = () => startReplay();
+  setInterval(() => heroTick(Date.now() / 1000), 1000);
   loadEvent().then(history);
 })();
 </script>
