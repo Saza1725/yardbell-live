@@ -165,6 +165,12 @@
     main{flex-direction:row}
     .panel{width:400px;overflow:auto;border-left:1px solid var(--line);align-content:start}
   }
+  /* Zuschauer live (Supabase Presence) */
+  .watch{display:none;background:rgba(224,102,15,.14);color:#f2f2f2}
+  .watch b{color:var(--org);font-variant-numeric:tabular-nums}
+  .sh .wline{margin-top:14px;font:700 13px/1.5 Inter,sans-serif;letter-spacing:.14em;color:#d8d8d8;text-transform:uppercase;min-height:20px}
+  .sh .wline b{color:var(--org)}
+  @media (max-width:380px){ .watch .wt{display:none} }
 </style>
 </head>
 <body>
@@ -188,6 +194,7 @@
     <div class="hbtn">
       <button class="ib" id="sndBtn" title="Glockenton bei jeder neuen Runde">TON AUS</button>
       <button class="ib" id="bigBtn" title="Große Ansicht">GROSS</button>
+      <span id="watch" class="pill watch" title="Schauen gerade live zu">👀 <b id="watchN">–</b><span class="wt"> LIVE</span></span>
       <span id="pill" class="pill">VERBINDE …</span>
     </div>
   </header>
@@ -197,7 +204,7 @@
         <h1><span class="l1">One man</span><span class="vs">vs</span><span class="l2">his mind</span></h1>
         <div class="rule"></div>
         <div class="cdw" id="shCd"><div><b id="cdD">00</b><span>Tage</span></div><div><b id="cdH">00</b><span>Std</span></div><div><b id="cdM">00</b><span>Min</span></div><div><b id="cdS">00</b><span>Sek</span></div></div>
-        <div class="when" id="shWhen">Mo 04.01.2027 <i>·</i> 00:00 Uhr</div></div></div>
+        <div class="when" id="shWhen">Mo 04.01.2027 <i>·</i> 00:00 Uhr</div><div class="wline" id="shWatch"></div></div></div>
     <div id="mapWrap"><div id="map" style="flex:1"></div><div id="m3d"></div>
       <div id="hud"><div class="ht">ONE MAN <i>vs</i> HIS MIND</div>
         <div class="hs"><div><small>Gelaufen</small><b id="h1">0,0</b><em>km</em></div><div><small>Höhenmeter</small><b id="h2">0</b><em>m</em></div><div><small>Bis Ahlen</small><b id="h3">0,0</b><em>km</em></div></div></div>
@@ -870,6 +877,56 @@
   $("viewBtn").onclick = () => { view3d = !view3d; set3dVisible(view3d); };
   $("replayBtn").onclick = () => startReplay();
   setInterval(() => heroTick(Date.now() / 1000), 1000);
+
+  // ---------- Zuschauer live zählen (Supabase Realtime Presence) ----------
+  // Jeder offene Tab = 1 Zuschauer. Ab 190 wird nicht mehr verbunden (Free-Tarif: 200 Verbindungen),
+  // die Livedaten laufen davon unabhängig weiter über ntfy.
+  (function(){
+    const SB_URL = "https://petkkjoobaoegmpusgws.supabase.co";
+    const SB_KEY = "sb_publishable_3o_6W_Lsksmu2Wcj3w4bLA_vpxxvcjU";
+    const CAP = 190;
+    let peak = 0, sentPeak = 0, lastBump = 0, client = null, ch = null, full = false;
+    const fmtN = n => n.toLocaleString("de-DE");
+    function show(n){
+      $("watch").style.display = "inline-block";
+      $("watchN").textContent = full ? CAP + "+" : fmtN(n);
+      const w = $("shWatch");
+      if (w) w.innerHTML = full ? `👀 <b>${CAP}+</b> schauen gerade zu`
+        : `👀 <b>${fmtN(n)}</b> ${n === 1 ? "schaut" : "schauen"} gerade zu` + (peak > n ? ` · Rekord <b>${fmtN(peak)}</b>` : "");
+    }
+    async function bump(n){
+      if (!client || n <= sentPeak) return;
+      const now = Date.now();
+      if (now - lastBump < 15000 && sentPeak) return;
+      lastBump = now; sentPeak = n;
+      try { const r = await client.rpc("bump_peak", { c: code, n }); if (typeof r.data === "number") peak = Math.max(peak, r.data); } catch(e){}
+    }
+    function start(){
+      if (!window.supabase) return;
+      client = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+      client.rpc("bump_peak", { c: code, n: 0 }).then(r => { if (typeof r.data === "number") { peak = Math.max(peak, r.data); sentPeak = Math.max(sentPeak, r.data); } }).catch(()=>{});
+      const me = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+      let first = true;
+      ch = client.channel("watch-" + code, { config: { presence: { key: me } } });
+      ch.on("presence", { event: "sync" }, () => {
+        const n = Object.keys(ch.presenceState()).length;
+        if (first) {
+          first = false;
+          if (n >= CAP && !ch.presenceState()[me]) {   // voll: nicht mitzählen, Verbindung wieder freigeben
+            full = true; show(n);
+            client.removeChannel(ch); client.realtime.disconnect(); return;
+          }
+        }
+        peak = Math.max(peak, n);
+        show(n); bump(n);
+      });
+      ch.subscribe(st => { if (st === "SUBSCRIBED") ch.track({ at: Date.now() }); });
+    }
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js";
+    sc.onload = start;
+    document.head.appendChild(sc);
+  })();
   loadEvent().then(history);
 })();
 </script>
