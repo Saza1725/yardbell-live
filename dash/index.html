@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3000 km · Dashboard</title>
+<meta name="theme-color" content="#0e0e0f">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3000 km">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@6.0.1/latin-400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-800.css">
+<style>
+  :root{--bg:#0b0b0c;--card:#161618;--line:#2a2a2d;--txt:#f2f2f2;--mut:#9a9a9a;--org:#e0660f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font:700 14px/1.3 Inter,system-ui,sans-serif;overflow:hidden}
+  main{height:100%;display:grid;grid-template-columns:1.35fr 1fr;gap:2.2vw;padding:max(3vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left))}
+  .k{font:800 clamp(9px,1.3vw,14px)/1.2 Inter;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+  .n{font:400 clamp(48px,13vw,170px)/.9 Anton,sans-serif;margin:1.2vh 0}
+  .n small{font-size:.32em;color:var(--mut)}
+  .bar{height:clamp(10px,2vh,20px);background:var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--org),#ff8a3d);transition:width 1s}
+  .bm{display:flex;justify-content:space-between;font-size:clamp(10px,1.3vw,14px);color:var(--mut);margin-top:6px}
+  .wk{display:flex;align-items:flex-end;gap:6px;height:16vh;margin-top:2vh}
+  .wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:clamp(9px,1.1vw,12px);color:var(--mut)}
+  .wk i{width:100%;background:var(--org);border-radius:4px 4px 0 0;min-height:3px}
+  .wk i.z{background:#333}
+  .wk div.t{color:var(--txt)}
+  .side{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+  .kp{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}
+  .kp div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.6vh 1.4vw}
+  .kp b{display:block;font:400 clamp(18px,3.6vw,44px)/1.05 Anton,sans-serif;margin-top:4px}
+  .kp b.o{color:var(--org)}
+  .don{display:flex;gap:1.4vw;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.4vh 1.4vw;margin-top:auto}
+  #qr{width:clamp(60px,13vh,130px);height:clamp(60px,13vh,130px);background:#fff;border-radius:8px;padding:5px;flex:none}
+  #qr svg{width:100%;height:100%;display:block}
+  .don b{display:block;font:400 clamp(16px,2.4vw,30px)/1.1 Anton,sans-serif}
+  .don span{color:var(--mut);font-size:clamp(10px,1.2vw,14px)}
+  .upd{position:fixed;right:12px;bottom:6px;font-size:10px;color:#555}
+  #rot{display:none;position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:30px;font-size:16px;color:var(--mut)}
+  @media (orientation:portrait) and (max-width:700px){ #rot{display:flex} }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <div class="k">3000-km-Challenge 2027 · Jeder Meter zählt</div>
+    <div class="n"><span id="tot">–</span> <small>/ 3.000 km</small></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="bm"><span>04.01.</span><span id="pct">0 %</span><span>16.09.</span></div>
+    <div class="k" style="margin-top:3vh" id="wkL">Diese Woche</div>
+    <div class="wk" id="wk"></div>
+  </section>
+  <section class="side">
+    <div class="kp">
+      <div><span class="k">Noch offen</span><b class="o" id="left">–</b></div>
+      <div><span class="k">Nötig pro Tag</span><b id="day">–</b></div>
+      <div><span class="k">Woche / Soll</span><b id="wks">–</b></div>
+      <div><span class="k" id="nxL">Nächster Lauf</span><b id="nx">–</b></div>
+    </div>
+    <div class="don"><div id="qr"></div><div><b>♥ Spenden</b><span>QR-Code scannen · Spendenaktion bei der DZNE Stiftung</span></div></div>
+  </section>
+</main>
+<div class="upd" id="upd"></div>
+<div id="rot">📱↻<br><br>Handy quer drehen</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(() => {
+  const SB_URL = "https://petkkjoobaoegmpusgws.supabase.co";
+  const SB_KEY = "sb_publishable_3o_6W_Lsksmu2Wcj3w4bLA_vpxxvcjU";
+  const DON = "https://secure.fundraisingbox.com/pages/render?cfh=4w339vod&savedConfig=1&id=140&cfd=s3864&frb_utm_source=social-share-link";
+  const GOAL = 3000, C0 = "2027-01-04", C1 = "2027-09-16";
+  const BIG = [["2027-01-04","Essen → Ahlen"],["2027-02-20","Madrid 100 km"],["2027-03-20","Last Man Standing"],["2027-09-08","Kiel → Oberstdorf"]];
+  const $ = id => document.getElementById(id);
+  const deN = (x, d = 0) => Number(x).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const dayN = s => Math.round(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) / 864e5);
+
+  try { const q = qrcode(0, "M"); q.addData(DON); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){}
+
+  async function liveNow(){
+    try {
+      const ev = await (await fetch("../event.json", { cache: "no-cache" })).json();
+      const t = Date.parse(ev.start); const now = Date.now();
+      return t && now >= t - 30*60e3 && now <= t + 36*3600e3;
+    } catch(e){ return false; }
+  }
+  async function load(){
+    if (await liveNow()) { location.href = "../#live"; return; }
+    const r = await fetch(SB_URL + "/rest/v1/runs?select=run_date,km&order=run_date", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }, cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    const runs = (await r.json()).filter(x => x.run_date >= C0 && x.run_date <= C1);
+    const tot = runs.reduce((a,x) => a + Number(x.km), 0), left = Math.max(0, GOAL - tot);
+    const today = ymd(new Date()), tN = dayN(today), sN = dayN(C0), eN = dayN(C1), per = GOAL/(eN-sN+1);
+    $("tot").textContent = deN(tot, tot < 1000 ? 1 : 0);
+    $("bar").style.width = Math.min(100, tot/GOAL*100) + "%";
+    $("pct").textContent = deN(tot/GOAL*100, 1) + " %";
+    $("left").textContent = deN(left) + " km";
+    $("day").textContent = tN > eN ? "–" : deN(left / Math.max(1, eN - Math.max(tN, sN) + 1), 1) + " km";
+    // Woche Mo–So
+    const ref = Math.max(sN, Math.min(tN, eN)); const wd = (new Date(ref*864e5).getUTCDay() + 6) % 7; const mon = ref - wd;
+    const days = [...Array(7)].map((_, i) => mon + i);
+    const kmOf = n => runs.filter(x => dayN(x.run_date) === n).reduce((a,x) => a + Number(x.km), 0);
+    const vals = days.map(kmOf), mx = Math.max(per * 2, ...vals);
+    const WD = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+    $("wk").innerHTML = days.map((n,i) => `<div class="${n === tN ? "t" : ""}">${vals[i] ? deN(vals[i],1) : ""}<i class="${vals[i] ? "" : "z"}" style="height:${vals[i]/mx*100}%"></i>${WD[i]}</div>`).join("");
+    const inWin = days.filter(n => n >= sN && n <= eN).length;
+    $("wks").textContent = deN(vals.reduce((a,b) => a+b, 0)) + " / " + deN(inWin * per);
+    $("wkL").textContent = tN < sN ? "Erste Woche ab 04.01." : "Diese Woche";
+    const nx = BIG.find(b => dayN(b[0]) >= tN);
+    if (nx){ const d = dayN(nx[0]) - tN; $("nx").textContent = d === 0 ? "HEUTE" : "in " + d + " T"; $("nxL").textContent = nx[1]; }
+    else { $("nx").textContent = "Ziel!"; $("nxL").textContent = "Geschafft"; }
+    $("upd").textContent = "Stand " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  }
+  const run = () => load().catch(() => { $("upd").textContent = "Keine Verbindung – neuer Versuch gleich"; });
+  run(); setInterval(run, 120000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+  setTimeout(() => location.reload(), 6 * 3600e3);   // alle 6 Std. frisch laden (neue Versionen)
+})();
+</script>
+</body>
+</html>
