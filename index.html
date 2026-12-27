@@ -171,6 +171,60 @@
   .sh .wline{margin-top:14px;font:700 13px/1.5 Inter,sans-serif;letter-spacing:.14em;color:#d8d8d8;text-transform:uppercase;min-height:20px}
   .sh .wline b{color:var(--org)}
   @media (max-width:380px){ .watch .wt{display:none} }
+  /* Reiter LIVE / 3000 KM */
+  #tabs{display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line)}
+  #tabs button{flex:1;max-width:180px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);font:800 13px/1 Inter,sans-serif;letter-spacing:.1em;cursor:pointer}
+  #tabs button[aria-selected=true]{background:var(--org);border-color:var(--org);color:#fff}
+  /* 3000-km-Challenge */
+  #chal{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #chal .cw{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+  .chero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+  @media(max-width:760px){.chero{grid-template-columns:minmax(0,1fr)}}
+  .clbl{font:700 13px/1.4 Inter,sans-serif;color:var(--mut)}
+  .ctot{font:clamp(56px,12vw,120px)/.9 Anton,sans-serif;margin:6px 0}
+  .ctot small{font-size:.38em;color:var(--mut)}
+  .cbar{height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}
+  .cbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--org),#ff8a3d);border-radius:99px;transition:width 1s}
+  .cmarks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+  .ckpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ckpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .ckpi b{display:block;font:30px/1.1 Anton,sans-serif;font-weight:400}
+  .ckpi b.hot{color:var(--org)}
+  #chal h2{font:28px/1.1 Anton,sans-serif;font-weight:400;letter-spacing:.02em;margin:40px 0 14px}
+  .cmon{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;height:180px;border-bottom:1px solid var(--line)}
+  .cmo{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+  .cmo i{width:100%;max-width:46px;background:var(--org);border-radius:8px 8px 0 0}
+  .cmo u{position:absolute;left:8%;right:8%;border-top:2px dashed #666}
+  .cmrow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+  .cevs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .cev{flex:none;scroll-snap-align:start;width:250px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .cev b{display:block;font:19px/1.15 Anton,sans-serif;font-weight:400}
+  .cev .d{color:var(--org);font-weight:800;font-size:13px}
+  .cev.done{border-color:var(--org)}
+  .ctop{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+  .cadd{min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--org);color:#fff;font-weight:800;cursor:pointer}
+  #chal table{width:100%;border-collapse:collapse}
+  #chal td,#chal th{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+  #chal th{font-size:13px;color:var(--mut)}
+  #chal td.km{font-weight:800;text-align:right;white-space:nowrap}
+  .ctag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--line)}
+  .ctag.ev{background:rgba(224,102,15,.2);color:#ff8a3d}
+  .cdel{border:0;background:transparent;color:var(--mut);font-size:18px;min-width:36px;min-height:36px;cursor:pointer}
+  .cfoot{margin-top:20px;color:var(--mut);font-size:13px}
+  .cempty{color:var(--mut);padding:18px 8px}
+  #cdlg{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--txt);padding:22px;width:min(440px,92vw)}
+  #cdlg::backdrop{background:rgba(0,0,0,.7)}
+  #cdlg h3{font:26px/1 Anton,sans-serif;font-weight:400;margin:0 0 6px}
+  #cdlg label{display:block;font-size:13px;color:var(--mut);font-weight:700;margin-top:12px}
+  #cdlg input,#cdlg select{width:100%;min-height:46px;margin-top:4px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px}
+  #cdlg input[type=checkbox]{width:auto;min-height:0;margin:0 8px 0 0}
+  #cdlg .chk{display:flex;align-items:center;color:var(--txt)}
+  #cdlg .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  #cdlg .bt{display:flex;gap:10px;margin-top:18px}
+  #cdlg .bt button{flex:1;min-height:48px;border-radius:12px;font-weight:800;cursor:pointer}
+  #cdlg .gh{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  #cdlg .err{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}
+  #cdlg .hint{font-size:12px;color:var(--mut);margin-top:10px}
 </style>
 </head>
 <body>
@@ -198,6 +252,7 @@
       <span id="pill" class="pill">VERBINDE …</span>
     </div>
   </header>
+  <nav id="tabs" role="tablist"><button role="tab" id="tabLive" aria-selected="true">LIVE</button><button role="tab" id="tabChal" aria-selected="false">3000 KM</button></nav>
   <main>
     <div id="pre"><div><div class="pt" id="preT">Nächster Lauf</div><div class="pb" id="preB">–</div><div class="ps" id="preS">Die Live-Karte erscheint, sobald der Lauf beginnt.</div></div></div><div id="show"><svg id="showRoute" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="sh"><div class="kick" id="shKick">Essen → Ahlen · 79 km · nonstop</div>
@@ -236,6 +291,52 @@
       <div class="foot"><span id="upd">Warte auf Daten …</span><a href="#" id="change">Code ändern</a></div>
     </div>
   </main>
+  <section id="chal" role="tabpanel"><div class="cw">
+    <div class="chero">
+      <div>
+        <div class="clbl">3000-km-Challenge 2027 · für die DZNE Stiftung „Jeder Meter zählt“</div>
+        <div class="ctot num"><span id="cTot">0</span> <small>/ 3.000 km</small></div>
+        <div class="cbar"><i id="cBar"></i></div>
+        <div class="cmarks"><span>04.01.2027</span><span id="cPct">0 %</span><span>16.09.2027</span></div>
+      </div>
+      <div class="ckpis">
+        <div class="ckpi"><span class="clbl">Noch offen</span><b id="cK1" class="hot">–</b></div>
+        <div class="ckpi"><span class="clbl" id="cK2l">Tage übrig</span><b id="cK2">–</b></div>
+        <div class="ckpi"><span class="clbl">Nötig pro Tag</span><b id="cK3">–</b></div>
+        <div class="ckpi"><span class="clbl">Läufe</span><b id="cK4">–</b></div>
+      </div>
+    </div>
+    <h2>Kilometer pro Monat</h2>
+    <div class="cmon" id="cMon"></div>
+    <div class="cmrow" id="cMrow"></div>
+    <div class="cfoot">Gestrichelt: Monatsziel, damit die 3.000 km bis 16.09. reichen.</div>
+    <h2>Die großen Läufe</h2>
+    <div class="cevs" id="cEvs"></div>
+    <div class="ctop"><h2>Alle Läufe</h2><button class="cadd" id="cAdd">+ Lauf eintragen</button></div>
+    <table><thead><tr><th>Datum</th><th>Lauf</th><th>Art</th><th style="text-align:right">km</th><th></th></tr></thead><tbody id="cRows"><tr><td colspan="5" class="cempty">Lade …</td></tr></tbody></table>
+    <div class="cfoot">Einträge macht nur Sascha mit seiner PIN.</div>
+  </div></section>
+  <dialog id="cdlg"><form id="cFrm">
+    <h3 id="cTitle">Lauf eintragen</h3>
+    <div id="cSetup" style="display:none">
+      <div class="hint">Einmalig: PIN festlegen. Danach kann nur noch eintragen, wer die PIN kennt.</div>
+      <label for="cCode">Einrichtungscode</label><input id="cCode" autocomplete="off" autocapitalize="characters" maxlength="12">
+      <label for="cNew1">Neue PIN (6–8 Ziffern)</label><input id="cNew1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password">
+      <label for="cNew2">PIN wiederholen</label><input id="cNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password">
+    </div>
+    <div id="cEntry">
+      <div id="cPinBox"><label for="cPin">PIN</label><input id="cPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>
+      <div class="r2">
+        <div><label for="cDate">Datum</label><input id="cDate" type="date" min="2027-01-01" max="2027-12-31"></div>
+        <div><label for="cKm">Kilometer</label><input id="cKm" inputmode="decimal" maxlength="6" placeholder="12,4"></div>
+      </div>
+      <label for="cName">Lauf</label><input id="cName" maxlength="60" placeholder="z. B. Morgenrunde Kray">
+      <label for="cKind">Art</label><select id="cKind"><option>Training</option><option>Event</option></select>
+      <label class="chk"><input type="checkbox" id="cRem">PIN auf diesem Gerät merken</label>
+    </div>
+    <div class="err" id="cErr"></div>
+    <div class="bt"><button type="button" class="gh" id="cCancel">Abbrechen</button><button type="submit" class="cadd" id="cSave">Speichern</button></div>
+  </form></dialog>
 </div>
 
 <div id="big">
@@ -266,6 +367,7 @@
     const h = location.hash.replace("#","");
     let c = (q || h || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
     if (c.length !== 6) c = (store.get("yb_code") || "");      // vom Home-Bildschirm ohne Link
+    if (c.length !== 6 && /endless-distance\.de$/.test(location.hostname)) c = "DJZPM8";   // eigene Adresse: Sascha's Lauf
     if (c.length !== 6) return null;
     store.set("yb_code", c);
     return c;
@@ -927,7 +1029,147 @@
     sc.onload = start;
     document.head.appendChild(sc);
   })();
-  loadEvent().then(history);
+
+  // ---------- Reiter LIVE / 3000 KM ----------
+  let chalOn = false;
+  function showTab(ch, push){
+    chalOn = ch;
+    $("tabLive").setAttribute("aria-selected", !ch); $("tabChal").setAttribute("aria-selected", ch);
+    document.querySelector("#app > main").style.display = ch ? "none" : "flex";
+    $("chal").style.display = ch ? "block" : "none";
+    if (push) window.history.replaceState(null, "", location.pathname + location.search + (ch ? "#challenge" : "#live"));
+    if (!ch) setTimeout(() => { try { map.invalidateSize(); } catch(e){} try { m3 && m3.resize(); } catch(e){} }, 60);
+    if (ch) chalLoad();
+  }
+  $("tabLive").onclick = () => showTab(false, true);
+  $("tabChal").onclick = () => showTab(true, true);
+  function pickTab(){                 // ohne Wahl: um einen Lauf herum LIVE, sonst die Challenge
+    if (location.hash === "#challenge") return showTab(true);
+    if (location.hash === "#live") return showTab(false);
+    const now = Date.now() / 1000;
+    const live = (RACE_T && now >= RACE_T - 48*3600 && now <= RACE_T + 36*3600) || (S && !ended && lastRecv && now - lastRecv < 1800);
+    showTab(!live);
+  }
+
+  // ---------- 3000-km-Challenge (Supabase) ----------
+  const C_URL = "https://petkkjoobaoegmpusgws.supabase.co", C_KEY = "sb_publishable_3o_6W_Lsksmu2Wcj3w4bLA_vpxxvcjU";
+  const GOAL = 3000, C_START = "2027-01-04", C_END = "2027-09-16";
+  const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep"];
+  const BIG = [["04.01.","Essen → Ahlen","79 km nonstop","2027-01-04"],["20.02.","Mammutmarsch Madrid","100 km","2027-02-20"],["20.03.","Last Man Standing","so weit es geht","2027-03-20"],
+               ["2027","Backyard Hofer","36 Std.",null],["2027","Backyard Oschersleben","96 Std.",null],["Sep","Kiel → Oberstdorf","ca. 1.266 km",null]];
+  const deN = (n,d=0) => Number(n).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ymd = dt => dt.getFullYear() + "-" + String(dt.getMonth()+1).padStart(2,"0") + "-" + String(dt.getDate()).padStart(2,"0");
+  const dayN = t => Date.UTC(+t.slice(0,4), +t.slice(5,7)-1, +t.slice(8,10)) / 864e5;
+  let cdb = null, runs = [], cState = "set", cPin = store.get("yb_pin") || "", cBusy = false;
+  function sbClient(){
+    return new Promise((res, rej) => {
+      if (cdb) return res(cdb);
+      let n = 0;
+      const t = setInterval(() => {
+        if (window.supabase){ clearInterval(t); cdb = window.supabase.createClient(C_URL, C_KEY, { auth: { persistSession: false, autoRefreshToken: false } }); res(cdb); }
+        else if (++n > 75){ clearInterval(t); rej(new Error("lib")); }
+      }, 200);
+    });
+  }
+  async function chalLoad(){
+    try {
+      const db = await sbClient();
+      const [r, st] = await Promise.all([
+        db.from("runs").select("id,run_date,name,kind,km").order("run_date", { ascending: false }).order("id", { ascending: false }),
+        db.rpc("pin_state")
+      ]);
+      if (r.error) throw r.error;
+      runs = r.data || []; cState = st.data || "set";
+      chalRender();
+    } catch(e){ $("cRows").innerHTML = '<tr><td colspan="5" class="cempty">Daten gerade nicht erreichbar – bitte später neu laden.</td></tr>'; }
+  }
+  function chalRender(){
+    const inC = runs.filter(r => r.run_date >= C_START && r.run_date <= C_END);
+    const tot = inC.reduce((a,r) => a + Number(r.km), 0);
+    $("cTot").textContent = deN(tot,1);
+    $("cBar").style.width = Math.min(100, tot/GOAL*100) + "%";
+    $("cPct").textContent = deN(tot/GOAL*100,1) + " %";
+    const today = ymd(new Date()), endN = dayN(C_END), startN = dayN(C_START), tN = dayN(today);
+    const before = tN < startN;
+    const left = Math.max(0, GOAL - tot);
+    const days = Math.max(1, endN - Math.max(tN, startN) + 1);
+    $("cK1").textContent = deN(left) + " km";
+    $("cK2l").textContent = before ? "Start in" : "Tage übrig";
+    $("cK2").textContent = before ? deN(startN - tN) + " Tagen" : deN(Math.max(0, endN - tN + 1));
+    $("cK3").textContent = tN > endN ? "–" : deN(left/days,1) + " km";
+    $("cK4").textContent = deN(inC.length);
+    // Monate: km und Monatsziel nach Tagen im Zeitraum
+    const totalDays = endN - startN + 1;
+    const per = MON.map((_,i) => inC.filter(r => +r.run_date.slice(5,7) === i+1).reduce((a,r) => a + Number(r.km), 0));
+    const goalM = MON.map((_,i) => {
+      const a = Math.max(startN, dayN("2027-" + String(i+1).padStart(2,"0") + "-01"));
+      const b = Math.min(endN, dayN(i === 11 ? "2027-12-31" : "2027-" + String(i+2).padStart(2,"0") + "-01") - 1);
+      return Math.max(0, b - a + 1) / totalDays * GOAL;
+    });
+    const mx = Math.max(...per, ...goalM) * 1.1;
+    $("cMon").innerHTML = per.map((v,i) => `<div class="cmo">${v ? `<span class="num">${deN(v)}</span>` : ""}<i style="height:${v/mx*100}%"></i><u style="bottom:${goalM[i]/mx*100}%"></u></div>`).join("");
+    $("cMrow").innerHTML = MON.map(m => `<span>${m}</span>`).join("");
+    $("cEvs").innerHTML = BIG.map(e => `<div class="cev ${e[3] && e[3] < today ? "done" : ""}"><span class="d">${e[0]}</span><b>${esc(e[1])}</b><span class="clbl">${e[2]}</span></div>`).join("");
+    const canDel = !!cPin;
+    $("cRows").innerHTML = runs.length ? runs.map(r => `<tr><td class="num">${r.run_date.slice(8)}.${r.run_date.slice(5,7)}.</td><td>${esc(r.name)}</td><td><span class="ctag ${r.kind === "Event" ? "ev" : ""}">${esc(r.kind)}</span></td><td class="km num">${deN(r.km,1)}</td><td>${canDel ? `<button class="cdel" data-id="${Number(r.id)}" title="Löschen" aria-label="Lauf löschen">×</button>` : ""}</td></tr>`).join("")
+      : '<tr><td colspan="5" class="cempty">Noch keine Läufe eingetragen. Los geht’s am 04.01.2027.</td></tr>';
+  }
+  const cErr = m => $("cErr").textContent = m || "";
+  function openDlg(){
+    cErr("");
+    const setup = cState === "setup";
+    $("cTitle").textContent = setup ? "PIN festlegen" : "Lauf eintragen";
+    $("cSetup").style.display = setup ? "block" : "none";
+    $("cEntry").style.display = setup ? "none" : "block";
+    $("cPinBox").style.display = cPin ? "none" : "block";
+    $("cRem").parentElement.style.display = cPin ? "none" : "flex";
+    if (!$("cDate").value) $("cDate").value = ymd(new Date()) < "2027-01-01" ? "2027-01-04" : ymd(new Date());
+    if (!$("cdlg").open) $("cdlg").showModal();
+  }
+  $("cAdd").onclick = async () => { await chalLoad(); if (cState === "none") return; openDlg(); };
+  $("cCancel").onclick = () => $("cdlg").close();
+  $("cFrm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (cBusy) return; cBusy = true; $("cSave").disabled = true;
+    try {
+      const db = await sbClient();
+      if (cState === "setup"){
+        const a = $("cNew1").value, b = $("cNew2").value;
+        if (!/^[0-9]{6,8}$/.test(a)) return cErr("Die PIN muss 6 bis 8 Ziffern haben.");
+        if (a !== b) return cErr("Die beiden PINs sind nicht gleich.");
+        const r = await db.rpc("set_pin", { setup_code: $("cCode").value.trim().toUpperCase(), new_pin: a });
+        if (!r.data || !r.data.ok) return cErr(r.data && r.data.error === "format" ? "Die PIN muss 6 bis 8 Ziffern haben." : "Einrichtungscode falsch.");
+        cState = "set"; cPin = a; $("cNew1").value = $("cNew2").value = $("cCode").value = "";
+        openDlg(); cErr(""); return;
+      }
+      const pin = cPin || $("cPin").value;
+      const km = parseFloat(String($("cKm").value).replace(",", "."));
+      const d = $("cDate").value;
+      if (!pin) return cErr("Bitte PIN eingeben.");
+      if (!d || d < "2027-01-01" || d > "2027-12-31") return cErr("Bitte ein Datum in 2027 wählen.");
+      if (!(km > 0 && km <= 500)) return cErr("Bitte Kilometer zwischen 0,1 und 500 eingeben.");
+      const r = await db.rpc("add_run", { pin, d, n: $("cName").value.trim(), k: $("cKind").value, km });
+      if (!r.data || !r.data.ok){
+        if (r.data && r.data.error === "pin"){ cPin = ""; store.set("yb_pin", null); $("cPinBox").style.display = "block"; return cErr("PIN falsch. Nach 5 Fehlversuchen ist das Eintragen 15 Minuten gesperrt."); }
+        return cErr("Konnte nicht speichern – bitte Eingaben prüfen.");
+      }
+      cPin = pin; if ($("cRem").checked) store.set("yb_pin", pin);
+      $("cKm").value = ""; $("cName").value = ""; $("cPin").value = "";
+      $("cdlg").close(); await chalLoad();
+    } catch(err){ cErr("Keine Verbindung – bitte gleich nochmal."); }
+    finally { cBusy = false; $("cSave").disabled = false; }
+  });
+  $("cRows").addEventListener("click", async e => {
+    const b = e.target.closest(".cdel"); if (!b || !cPin) return;
+    if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Löschen?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "×"; }, 3000); return; }
+    try {
+      const r = await (await sbClient()).rpc("delete_run", { pin: cPin, run_id: Number(b.dataset.id) });
+      if (!r.data || !r.data.ok){ cPin = ""; store.set("yb_pin", null); }
+      await chalLoad();
+    } catch(err){}
+  });
+  loadEvent().then(() => { pickTab(); history(); });
 })();
 </script>
 </body>
