@@ -239,6 +239,22 @@
   #legal p,#legal li{line-height:1.6;color:#ddd;font-size:15px}
   #legal ul{padding-left:20px}
   #legal a{color:#ff8a3d}
+  /* Spenden */
+  #tabs .tdon{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--org);background:rgba(224,102,15,.16);color:#fff;font:800 13px/1 Inter,sans-serif;letter-spacing:.08em;text-decoration:none;white-space:nowrap}
+  .cdon,.shdon{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(224,102,15,.16);border:1px solid var(--org);color:#fff;font:800 13px/1 Inter,sans-serif;letter-spacing:.08em;text-decoration:none;margin-top:14px}
+  .cdon b,.shdon b{color:var(--org)}
+  #spende{margin:auto;border:0;border-radius:20px;padding:0;max-width:440px;width:calc(100% - 32px);background:#141414;color:var(--txt);box-shadow:0 20px 60px #000}
+  #spende::backdrop{background:#000000b0}
+  #spende .sw{padding:24px 22px 22px}
+  #spende .sk{font:800 12px/1.4 Inter,sans-serif;letter-spacing:.14em;color:var(--org);text-transform:uppercase}
+  #spende h2{font:34px/1.05 Anton,Impact,sans-serif;font-weight:400;margin:8px 0 12px}
+  #spende p{line-height:1.55;color:#ddd;font-size:15px;margin:0 0 10px}
+  #spende ul{margin:6px 0 14px;padding-left:18px;color:#ddd;font-size:14px;line-height:1.6}
+  #spende .sgoal{display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:12px 0 16px;font-size:13px;color:var(--mut)}
+  #spende .sgoal b{color:#fff}
+  #spende .sgo{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:var(--org);color:#fff;font:800 16px/1 Inter,sans-serif;letter-spacing:.06em;text-decoration:none}
+  #spende .sx{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:800;cursor:pointer}
+  #spende .snote{font-size:12px;color:var(--mut);margin-top:12px}
 </style>
 </head>
 <body>
@@ -254,6 +270,7 @@
   <p>Gib den Live-Code ein, den dir der Läufer geschickt hat. Er steht auf seiner Uhr unter „LIVE“.</p>
   <input id="codeIn" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
   <button id="go">Live folgen</button>
+  <a class="cdon" href="#spenden">♥ <span>Jeder Meter zählt – <b>spenden</b></span></a>
   <div class="legal-links"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></div>
 </section>
 
@@ -267,14 +284,14 @@
       <span id="pill" class="pill">VERBINDE …</span>
     </div>
   </header>
-  <nav id="tabs" role="tablist"><button role="tab" id="tabLive" aria-selected="true">LIVE</button><button role="tab" id="tabChal" aria-selected="false">3000 KM</button></nav>
+  <nav id="tabs" role="tablist"><button role="tab" id="tabLive" aria-selected="true">LIVE</button><button role="tab" id="tabChal" aria-selected="false">3000 KM</button><a class="tdon" id="donBtn" href="#spenden" title="Info und Link zur Spendenseite"><b style="color:var(--org)">♥</b>&nbsp;SPENDEN</a></nav>
   <main>
     <div id="pre"><div><div class="pt" id="preT">Nächster Lauf</div><div class="pb" id="preB">–</div><div class="ps" id="preS">Die Live-Karte erscheint, sobald der Lauf beginnt.</div></div></div><div id="show"><svg id="showRoute" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="sh"><div class="kick" id="shKick">Essen → Ahlen · 79 km · nonstop</div>
         <h1><span class="l1">One man</span><span class="vs">vs</span><span class="l2">his mind</span></h1>
         <div class="rule"></div>
         <div class="cdw" id="shCd"><div><b id="cdD">00</b><span>Tage</span></div><div><b id="cdH">00</b><span>Std</span></div><div><b id="cdM">00</b><span>Min</span></div><div><b id="cdS">00</b><span>Sek</span></div></div>
-        <div class="when" id="shWhen">Mo 04.01.2027 <i>·</i> 00:00 Uhr</div><div class="wline" id="shWatch"></div></div></div>
+        <div class="when" id="shWhen">Mo 04.01.2027 <i>·</i> 00:00 Uhr</div><div class="wline" id="shWatch"></div><a class="shdon" href="#spenden">♥ <span>Jeder Meter zählt – <b>spenden</b></span></a></div></div>
     <div id="mapWrap"><div id="map" style="flex:1"></div><div id="m3d"></div>
       <div id="hud"><div class="ht">ONE MAN <i>vs</i> HIS MIND</div>
         <div class="hs"><div><small>Gelaufen</small><b id="h1">0,0</b><em>km</em></div><div><small>Höhenmeter</small><b id="h2">0</b><em>m</em></div><div><small>Bis Ahlen</small><b id="h3">0,0</b><em>km</em></div></div></div>
@@ -313,6 +330,7 @@
         <div class="ctot num"><span id="cTot">0</span> <small>/ 3.000 km</small></div>
         <div class="cbar"><i id="cBar"></i></div>
         <div class="cmarks"><span>04.01.2027</span><span id="cPct">0 %</span><span>16.09.2027</span></div>
+        <a class="cdon" href="#spenden">♥ <span>Unterstütze die Challenge – <b>jetzt spenden</b></span></a>
       </div>
       <div class="ckpis">
         <div class="ckpi"><span class="clbl">Noch offen</span><b id="cK1" class="hot">–</b></div>
@@ -366,6 +384,29 @@
     <div class="bt"><div class="lbl" id="bL2">Kilometer</div><div class="v num" id="bKm">–</div></div>
   </div>
 </div>
+<dialog id="spende" aria-label="Spendenaktion"><div class="sw">
+  <div class="sk">Spendenaktion · DZNE Stiftung</div>
+  <h2>Jeder Meter zählt –<br>3000 km gegen das Vergessen</h2>
+  <p>Meine Oma hat Demenz. Deshalb laufe ich 2027 vom 04.01. bis zum 16.09. 3.000 Kilometer, und jeder Schritt gehört den Menschen mit Demenz.</p>
+  <ul><li>04.01.: Essen → Ahlen, 80 km durch die Nacht</li><li>Mammutmarsch Madrid, 100 km</li><li>Backyard Oschersleben und Backyard Hof</li><li>Finale: Kiel → Oberstdorf, rund 1.266 km</li></ul>
+  <div class="sgoal"><span>Sammelt für <b>Demenzforschung</b></span><span>Ziel <b>10.000 €</b></span></div>
+  <a class="sgo" href="https://www.dzne-stiftung.de/?id=140&amp;cfd=s3864&amp;cfsc=1" target="_blank" rel="noopener">ZUR SPENDENSEITE →</a>
+  <button class="sx" id="spClose">SCHLIESSEN</button>
+  <div class="snote">Die Spende geht direkt an die DZNE Stiftung, nicht an mich. Die Spendenseite öffnet sich in einem neuen Tab.</div>
+</div></dialog>
+<script>
+{ // Spenden-Info – eigenständig, funktioniert auch ohne Live-Code
+  const d = document.getElementById("spende");
+  const show = () => { if (!d.open) d.showModal(); };
+  const clean = () => { if (location.hash === "#spenden") window.history.replaceState(null, "", location.pathname + location.search); };
+  document.addEventListener("click", e => { if (e.target.closest('a[href="#spenden"]')) { e.preventDefault(); show(); } });
+  document.getElementById("spClose").onclick = () => d.close();
+  d.addEventListener("close", clean);
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  const fromHash = () => { if (location.hash === "#spenden") show(); };
+  window.addEventListener("hashchange", fromHash); fromHash();
+}
+</script>
 <dialog id="legal" aria-label="Impressum und Datenschutz"><div class="lw">
   <div class="lt"><nav><button id="lgImp" aria-selected="true">IMPRESSUM</button><button id="lgDs" aria-selected="false">DATENSCHUTZ</button></nav><button id="lgClose">SCHLIESSEN</button></div>
   <section id="lgImpBody">
