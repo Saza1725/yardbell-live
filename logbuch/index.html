@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Logbuch</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0e0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logbuch">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@6.0.1/latin-400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-800.css">
+<style>
+  :root{--bg:#0e0e0f;--card:#18181a;--line:#2a2a2d;--txt:#f2f2f2;--mut:#9a9a9a;--org:#e0660f;--grn:#70d49a;--red:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--txt);font:500 15px/1.45 Inter,system-ui,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{font:400 30px/1.05 Anton,sans-serif;letter-spacing:.02em}
+  h2{font:400 22px/1.1 Anton,sans-serif;letter-spacing:.02em;margin:22px 0 8px}
+  .mut{color:var(--mut);font-size:13px}
+  .lock{display:inline-flex;align-items:center;gap:6px;font:800 11px/1 Inter;letter-spacing:.1em;padding:6px 10px;border-radius:99px;background:#1d2a22;color:var(--grn);border:1px solid #2c4a37;vertical-align:middle}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .top a{color:var(--mut);font-size:13px}
+  .view{display:none}.view.on{display:block}
+  nav.tb{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121213f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+  nav.tb button{flex:1;background:none;border:0;color:var(--mut);font:700 11px/1.2 Inter;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
+  nav.tb button i{font-style:normal;font-size:21px}
+  nav.tb button.on{color:var(--org)}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+  .kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .kpis span{font:700 11px/1.2 Inter;color:var(--mut)}
+  .kpis b{display:block;font:400 22px/1.1 Anton,sans-serif;margin-top:3px}
+  .kpis b.o{color:var(--org)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+  .ent{cursor:pointer}
+  .ent .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .ent .h b{font:400 20px/1.15 Anton,sans-serif}
+  .ent .h span{color:var(--org);font-weight:800;white-space:nowrap}
+  .ent .m{color:var(--mut);font-size:13px;margin:3px 0 4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .ent .q{font-size:12px;font-weight:800;color:var(--mut);margin-top:8px}
+  .ent p,.nt p{font-size:14px;color:#ddd;white-space:pre-wrap}
+  .mood{display:inline-flex;gap:3px}.mood i{width:10px;height:10px;border-radius:50%;background:#333;display:inline-block}.mood i.f{background:var(--org)}
+  .tag{font:800 11px/1 Inter;padding:4px 8px;border-radius:99px;background:var(--line);color:#ccc}
+  .tag.ev{background:rgba(224,102,15,.2);color:#ff8a3d}
+  .addb{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--org);color:#fff;font:800 16px Inter;cursor:pointer;margin-bottom:12px}
+  .empty{color:var(--mut);padding:18px 4px;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--mut);font-size:12px}
+  .r{text-align:right;white-space:nowrap}
+  .filt{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+  .filt button{flex:none;font:800 12px/1 Inter;padding:10px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer}
+  .filt button.on{background:var(--txt);color:#000;border-color:var(--txt)}
+  .nt{cursor:pointer}.nt b{display:block;font-size:16px}.nt .m{color:var(--mut);font-size:12px;margin:3px 0 6px;display:flex;gap:6px;align-items:center}
+  .st .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .st .h b{font:400 19px/1.15 Anton,sans-serif}
+  .st .chks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .st .chks label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);font-size:14px;cursor:pointer}
+  .st .chks label.on{border-color:var(--grn);color:var(--grn)}
+  .st input[type=checkbox]{width:18px;height:18px;accent-color:var(--grn)}
+  .saved{color:var(--grn);font-size:12px;min-height:16px}
+  dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--txt);padding:20px;width:min(480px,94vw);margin:auto;max-height:92vh}
+  dialog::backdrop{background:rgba(0,0,0,.78)}
+  dialog h3{font:400 26px/1 Anton,sans-serif;margin-bottom:4px}
+  label.l{display:block;font-size:12px;color:var(--mut);font-weight:800;margin-top:12px}
+  .inp,textarea,select{width:100%;min-height:46px;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:500 16px Inter}
+  textarea{min-height:76px;resize:vertical}
+  .r3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+  .seg{display:flex;gap:6px;margin-top:4px}
+  .seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:800 15px Inter;cursor:pointer}
+  .seg button.on{background:var(--org);border-color:var(--org);color:#fff}
+  .ck{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+  .ck label{display:flex;align-items:center;gap:8px}
+  .ck input{width:20px;height:20px;accent-color:var(--org)}
+  .bt{display:flex;gap:10px;margin-top:16px}
+  .bt button{flex:1;min-height:50px;border-radius:12px;font:800 15px Inter;cursor:pointer}
+  .gh{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  .pr{background:var(--org);border:0;color:#fff}
+  .del{background:transparent;border:1px solid #5a2222;color:var(--red);margin-top:10px;width:100%;min-height:44px;border-radius:12px;font:800 14px Inter;cursor:pointer}
+  .err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+  .hint{font-size:12px;color:var(--mut);margin-top:10px}
+  #gate{min-height:80vh;display:flex;flex-direction:column;justify-content:center;max-width:380px;margin:0 auto;padding:24px}
+  #gate h1{margin-bottom:6px}
+  #gate .pr{width:100%;min-height:52px;border-radius:14px;font:800 16px Inter;margin-top:16px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<section id="gate">
+  <h1>Mein Logbuch</h1>
+  <p class="mut">Privat · nur mit deiner PIN</p>
+  <div id="gSetup" style="display:none">
+    <label class="l">Einrichtungscode</label><input class="inp" id="gCode" autocomplete="off" autocapitalize="characters">
+    <label class="l">Neue PIN (6–8 Ziffern)</label><input class="inp" id="gNew1" type="password" inputmode="numeric" autocomplete="new-password">
+    <label class="l">PIN wiederholen</label><input class="inp" id="gNew2" type="password" inputmode="numeric" autocomplete="new-password">
+  </div>
+  <div id="gLogin">
+    <label class="l">PIN</label><input class="inp" id="gPin" type="password" inputmode="numeric" autocomplete="current-password">
+  </div>
+  <div class="ck"><label><input type="checkbox" id="gRem" checked> Auf diesem Gerät merken</label></div>
+  <button class="pr" id="gGo">Öffnen</button>
+  <div class="err" id="gErr"></div>
+</section>
+
+<div id="app" style="display:none">
+<section class="view on" id="vLog"><div class="wrap">
+  <div class="top"><h1>Logbuch <span class="lock">🔒 NUR DU</span></h1><a href="../#challenge">Öffentliche Seite</a></div>
+  <div class="kpis">
+    <div><span>Gesamt</span><b id="kTot">–</b></div>
+    <div><span>Noch offen</span><b class="o" id="kLeft">–</b></div>
+    <div><span>Nötig / Tag</span><b id="kDay">–</b></div>
+  </div>
+  <button class="addb" id="addRun">+ Lauf eintragen</button>
+  <div id="runList"></div>
+  <h2>Wochen</h2>
+  <table><thead><tr><th>Woche</th><th class="r">km</th><th class="r">Soll</th><th class="r">Rest</th></tr></thead><tbody id="wkRows"></tbody></table>
+</div></section>
+
+<section class="view" id="vNotes"><div class="wrap">
+  <div class="top"><h1>Notizen <span class="lock">🔒 NUR DU</span></h1></div>
+  <div class="filt" id="nFilt"></div>
+  <button class="addb" id="addNote">+ Notiz</button>
+  <div id="noteList"></div>
+</div></section>
+
+<section class="view" id="vFin"><div class="wrap">
+  <div class="top"><h1>Kiel → Oberstdorf <span class="lock">🔒 NUR DU</span></h1></div>
+  <p class="mut">951,7 km · 08.–16.09.2027 · Ziel Heini-Klopfer-Skiflugschanze. Haken werden sofort gespeichert.</p>
+  <div id="stList" style="margin-top:12px"></div>
+</div></section>
+</div>
+
+<nav class="tb" id="tb" style="display:none">
+  <button class="on" data-v="vLog"><i>🏃</i>Logbuch</button>
+  <button data-v="vNotes"><i>📝</i>Notizen</button>
+  <button data-v="vFin"><i>🏔️</i>Finale</button>
+  <button id="lockBtn"><i>🔐</i>Sperren</button>
+</nav>
+
+<dialog id="dRun"><form id="fRun" method="dialog">
+  <h3 id="dRunT">Lauf eintragen</h3>
+  <div class="r3">
+    <div><label class="l">Datum</label><input class="inp" id="rDate" type="date" required></div>
+    <div><label class="l">km</label><input class="inp" id="rKm" inputmode="decimal" required placeholder="12,4"></div>
+    <div><label class="l">Zeit</label><input class="inp" id="rDur" placeholder="1:18"></div>
+  </div>
+  <label class="l">Lauf</label><input class="inp" id="rName" maxlength="60" placeholder="z. B. Morgenrunde">
+  <label class="l">Art</label><div class="seg" id="rKind"><button type="button" data-v="Training" class="on">Training</button><button type="button" data-v="Event">Event</button></div>
+  <label class="l">Gefühl</label><div class="seg" id="rMood"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+  <label class="l">Wie lief's? 🔒</label><textarea id="rWie" maxlength="4000"></textarea>
+  <label class="l">Was nehme ich mit? 🔒</label><textarea id="rMit" maxlength="4000"></textarea>
+  <label class="l">Idee fürs nächste Mal 🔒</label><textarea id="rIdee" maxlength="4000"></textarea>
+  <div class="ck"><label><input type="checkbox" id="rInsta"> Instagram gepostet</label><label><input type="checkbox" id="rStory"> Story</label></div>
+  <div class="hint">🔒 bleibt privat. km, Datum und Laufname erscheinen öffentlich in der Challenge.</div>
+  <div class="err" id="rErr"></div>
+  <div class="bt"><button type="button" class="gh" id="rX">Abbrechen</button><button type="submit" class="pr" id="rOk">Speichern</button></div>
+  <button type="button" class="del" id="rDel" style="display:none">Lauf löschen</button>
+</form></dialog>
+
+<dialog id="dNote"><form id="fNote" method="dialog">
+  <h3 id="dNoteT">Notiz</h3>
+  <label class="l">Thema</label><input class="inp" id="nThema" maxlength="200" required placeholder="z. B. Verpflegung Backyard Hof">
+  <label class="l">Für</label><select id="nKat"><option>Backyard</option><option>Kiel → Oberstdorf</option><option>Content</option><option>Training</option><option>Sonstiges</option></select>
+  <label class="l">Text 🔒</label><textarea id="nBody" style="min-height:160px" maxlength="10000"></textarea>
+  <div class="err" id="nErr"></div>
+  <div class="bt"><button type="button" class="gh" id="nX">Abbrechen</button><button type="submit" class="pr">Speichern</button></div>
+  <button type="button" class="del" id="nDel" style="display:none">Notiz löschen</button>
+</form></dialog>
+
+<script>
+(() => {
+  const SB_URL = "https://petkkjoobaoegmpusgws.supabase.co";
+  const SB_KEY = "sb_publishable_3o_6W_Lsksmu2Wcj3w4bLA_vpxxvcjU";
+  const GOAL = 3000, C0 = "2027-01-04", C1 = "2027-09-16";
+  const KATS = ["Backyard","Kiel → Oberstdorf","Content","Training","Sonstiges"];
+  const STAGES = [[1,"08.09.","Kiel Hbf → Hanstedt",138.0,"Pension Inselmann (Ollsen) · Kleine Pension Hanstedt"],[2,"09.09.","Hanstedt → Sehnde",117.0,"Hotel Hennies Sehnde · Apart-Hotel Sehnde"],[3,"10.09.","Sehnde → Göttingen",104.5,"Jugendherberge Göttingen (bis 24 Uhr) · BoxHotel"],[4,"11.09.","Göttingen → Bad Salzungen",110.4,"Pension Morgenweck · Pension Stegmann"],[5,"12.09.","Bad Salzungen → Schweinfurt",113.4,"Stadtvilla Budget (Check-in rund um die Uhr) · B&B City"],[6,"13.09.","Schweinfurt → Feuchtwangen",113.7,"Pension Zur Linde · Gasthof Wilder Mann"],[7,"14.09.","Feuchtwangen → Günzburg",110.3,"Yebs Hotel · Hotel Garni Günzburg"],[8,"15.09.","Günzburg → Kempten",95.8,"smartMotel (bis 3 Uhr) · B&B Kempten"],[9,"16.09.","Kempten → Skiflugschanze",48.6,"Ziel"]];
+  const $ = id => document.getElementById(id);
+  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+                  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} } };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const deN = (x, d = 0) => Number(x).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const dayN = s => Math.round(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) / 864e5);
+  const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+  const fmtD = s => { const d = new Date(s + "T12:00:00"); return WD[d.getDay()] + " " + s.slice(8) + "." + s.slice(5,7) + "."; };
+
+  let db = null, PIN = store.get("yb_pin") || sessionStorage.getItem("yb_pin_s") || "", D = { runs: [], notes: [], stages: [] }, nFilter = "Alle";
+
+  function loadDb(){
+    return new Promise((res, rej) => {
+      if (db) return res(db);
+      const go = () => { db = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } }); res(db); };
+      if (window.supabase) return go();
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js";
+      sc.onload = go; sc.onerror = () => rej(new Error("net"));
+      document.head.appendChild(sc);
+    });
+  }
+  async function rpc(fn, args){
+    await loadDb();
+    const r = await db.rpc(fn, args);
+    if (r.error) throw r.error;
+    return r.data;
+  }
+
+  // ---------- Anmelden ----------
+  let mode = "login";
+  async function initGate(){
+    try { const st = await rpc("pin_state", {}); mode = st === "setup" ? "setup" : "login"; } catch(e){ $("gErr").textContent = "Keine Verbindung. Bitte später neu laden."; }
+    $("gSetup").style.display = mode === "setup" ? "block" : "none";
+    $("gLogin").style.display = mode === "setup" ? "none" : "block";
+    $("gGo").textContent = mode === "setup" ? "PIN festlegen" : "Öffnen";
+    if (PIN && mode === "login") tryOpen(PIN, true);
+  }
+  async function tryOpen(pin, silent){
+    $("gErr").textContent = ""; $("gGo").disabled = true;
+    try {
+      const r = await rpc("priv_get", { pin });
+      if (!r || !r.ok){ PIN = ""; store.set("yb_pin", null); sessionStorage.removeItem("yb_pin_s"); if (!silent) $("gErr").textContent = "PIN falsch – oder nach 5 Fehlversuchen 15 Minuten gesperrt."; return; }
+      PIN = pin;
+      if ($("gRem").checked) store.set("yb_pin", pin); else sessionStorage.setItem("yb_pin_s", pin);
+      D = r; showApp();
+    } catch(e){ $("gErr").textContent = "Keine Verbindung. Bitte später neu laden."; }
+    finally { $("gGo").disabled = false; }
+  }
+  $("gGo").onclick = async () => {
+    if (mode === "setup"){
+      const a = $("gNew1").value.trim(), b = $("gNew2").value.trim();
+      if (!/^\d{6,8}$/.test(a)) return $("gErr").textContent = "Die PIN braucht 6 bis 8 Ziffern.";
+      if (a !== b) return $("gErr").textContent = "Die beiden PINs sind nicht gleich.";
+      try {
+        const r = await rpc("set_pin", { setup_code: $("gCode").value.trim().toUpperCase(), new_pin: a });
+        if (!r || !r.ok) return $("gErr").textContent = "Einrichtungscode stimmt nicht.";
+        mode = "login"; tryOpen(a, false);
+      } catch(e){ $("gErr").textContent = "Keine Verbindung."; }
+    } else tryOpen($("gPin").value.trim(), false);
+  };
+  $("gPin").addEventListener("keydown", e => { if (e.key === "Enter") $("gGo").click(); });
+  $("lockBtn").onclick = () => { PIN = ""; store.set("yb_pin", null); sessionStorage.removeItem("yb_pin_s"); location.reload(); };
+
+  function showApp(){
+    $("gate").style.display = "none"; $("app").style.display = "block"; $("tb").style.display = "flex";
+    renderAll();
+  }
+  async function reload(){
+    const r = await rpc("priv_get", { pin: PIN });
+    if (!r || !r.ok){ location.reload(); return; }
+    D = r; renderAll();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && PIN && $("app").style.display === "block") reload().catch(() => {}); });
+
+  document.querySelectorAll("#tb button[data-v]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#tb button[data-v]").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === b.dataset.v));
+    scrollTo(0, 0);
+  });
+
+  // ---------- Darstellung ----------
+  function renderAll(){ renderRuns(); renderNotes(); renderStages(); }
+  const mood = n => n ? `<span class="mood">${[1,2,3,4,5].map(i => `<i class="${i <= n ? "f" : ""}"></i>`).join("")}</span>` : "";
+  function renderRuns(){
+    const runs = D.runs || [];
+    const inC = runs.filter(r => r.run_date >= C0 && r.run_date <= C1);
+    const tot = inC.reduce((a,r) => a + Number(r.km), 0), left = Math.max(0, GOAL - tot);
+    const today = ymd(new Date()), tN = dayN(today), sN = dayN(C0), eN = dayN(C1);
+    $("kTot").textContent = deN(tot,1) + " km";
+    $("kLeft").textContent = deN(left) + " km";
+    $("kDay").textContent = tN > eN ? "–" : deN(left / Math.max(1, eN - Math.max(tN, sN) + 1), 1) + " km";
+    $("runList").innerHTML = runs.length ? runs.map(r => {
+      const q = [["Wie lief's?", r.wie], ["Was nehme ich mit?", r.mit], ["Idee fürs nächste Mal", r.idee]].filter(x => x[1]).map(x => `<div class="q">${x[0]}</div><p>${esc(x[1])}</p>`).join("");
+      return `<div class="card ent" data-id="${Number(r.id)}"><div class="h"><b>${esc(r.name)}</b><span>${deN(r.km,1)} km</span></div>
+        <div class="m"><span class="tag ${r.kind === "Event" ? "ev" : ""}">${esc(r.kind)}</span>${fmtD(r.run_date)}${r.dauer ? " · " + esc(r.dauer) + " h" : ""} ${mood(r.gefuehl)} ${r.insta ? "· 📸" : ""}${r.story ? " · Story" : ""}</div>${q}</div>`;
+    }).join("") : '<div class="empty">Noch keine Läufe. Los geht’s am 04.01.2027.</div>';
+    // Wochen (Mo–So) mit Soll
+    const rows = []; let cum = 0;
+    for (let w = 0; ; w++){
+      const a = sN + w*7; if (a > eN) break;
+      const b = Math.min(a + 6, eN);
+      const km = inC.filter(r => { const n = dayN(r.run_date); return n >= a && n <= b; }).reduce((x,r) => x + Number(r.km), 0);
+      cum += km;
+      if (a > tN && km === 0) continue;
+      const d = new Date(a * 864e5); const lab = String(d.getUTCDate()).padStart(2,"0") + "." + String(d.getUTCMonth()+1).padStart(2,"0") + ".";
+      rows.push(`<tr><td>KW ${w+1} · ${lab}</td><td class="r">${deN(km,1)}</td><td class="r">${deN((b-a+1)*GOAL/(eN-sN+1))}</td><td class="r">${deN(Math.max(0, GOAL-cum),1)}</td></tr>`);
+    }
+    $("wkRows").innerHTML = rows.reverse().join("") || '<tr><td colspan="4" class="empty">Ab 04.01.2027</td></tr>';
+  }
+  function renderNotes(){
+    $("nFilt").innerHTML = ["Alle", ...KATS].map(k => `<button class="${k === nFilter ? "on" : ""}" data-k="${esc(k)}">${esc(k)}</button>`).join("");
+    const ns = (D.notes || []).filter(n => nFilter === "Alle" || n.kat === nFilter);
+    $("noteList").innerHTML = ns.length ? ns.map(n => `<div class="card nt" data-id="${Number(n.id)}"><b>${esc(n.thema)}</b><div class="m"><span class="tag">${esc(n.kat)}</span>${new Date(n.created_at).toLocaleDateString("de-DE")}</div>${n.body ? `<p>${esc(n.body)}</p>` : ""}</div>`).join("") : '<div class="empty">Noch keine Notizen.</div>';
+  }
+  function renderStages(){
+    const S = Object.fromEntries((D.stages || []).map(s => [s.n, s]));
+    $("stList").innerHTML = STAGES.map(([n, d, t, km, tip]) => { const s = S[n] || {}; const last = n === 9;
+      return `<div class="card st" data-n="${n}"><div class="h"><b>${n} · ${t}</b><span class="mut">${d} · ${deN(km,1)} km</span></div>
+      <div class="mut" style="margin-top:4px">${esc(tip)}</div>
+      ${last ? "" : `<div class="chks">
+        <label class="${s.gebucht ? "on" : ""}"><input type="checkbox" data-f="gebucht" ${s.gebucht ? "checked" : ""}> gebucht</label>
+        <label class="${s.spaet ? "on" : ""}"><input type="checkbox" data-f="spaet" ${s.spaet ? "checked" : ""}> späte Anreise ok</label>
+        <label class="${s.paket ? "on" : ""}"><input type="checkbox" data-f="paket" ${s.paket ? "checked" : ""}> Paket da</label></div>
+      <input class="inp" data-f="unterkunft" placeholder="Gebuchte Unterkunft" value="${esc(s.unterkunft || "")}" maxlength="300">`}
+      <textarea data-f="notiz" placeholder="Notiz" maxlength="4000" style="min-height:56px">${esc(s.notiz || "")}</textarea><div class="saved"></div></div>`; }).join("");
+  }
+
+  // ---------- Läufe ----------
+  let editRun = null;
+  const seg = (el, v) => el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(v)));
+  const segVal = el => { const b = el.querySelector("button.on"); return b ? b.dataset.v : null; };
+  ["rKind","rMood"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (id === "rMood" && b.classList.contains("on")) { b.classList.remove("on"); return; } seg($(id), b.dataset.v); }));
+  function openRun(r){
+    editRun = r || null;
+    $("dRunT").textContent = r ? "Lauf bearbeiten" : "Lauf eintragen";
+    $("rDate").value = r ? r.run_date : ymd(new Date());
+    $("rKm").value = r ? String(r.km).replace(".", ",") : "";
+    $("rDur").value = r?.dauer || ""; $("rName").value = r?.name || "";
+    seg($("rKind"), r?.kind || "Training"); seg($("rMood"), r?.gefuehl || "");
+    $("rWie").value = r?.wie || ""; $("rMit").value = r?.mit || ""; $("rIdee").value = r?.idee || "";
+    $("rInsta").checked = !!r?.insta; $("rStory").checked = !!r?.story;
+    $("rDel").style.display = r ? "block" : "none"; $("rErr").textContent = "";
+    $("dRun").showModal();
+  }
+  $("addRun").onclick = () => openRun(null);
+  $("runList").addEventListener("click", e => { const c = e.target.closest(".ent"); if (!c) return; openRun((D.runs || []).find(r => Number(r.id) === Number(c.dataset.id))); });
+  $("rX").onclick = () => $("dRun").close();
+  $("fRun").addEventListener("submit", async e => {
+    e.preventDefault();
+    const km = parseFloat($("rKm").value.replace(",", "."));
+    if (!$("rDate").value) return $("rErr").textContent = "Bitte ein Datum wählen.";
+    if (!(km > 0 && km <= 500)) return $("rErr").textContent = "km zwischen 0 und 500 eingeben.";
+    $("rOk").disabled = true;
+    try {
+      const m = segVal($("rMood"));
+      const r = await rpc("priv_save_run", { pin: PIN, run_id: editRun ? editRun.id : null, d: $("rDate").value, n: $("rName").value, k: segVal($("rKind")), km,
+        dauer: $("rDur").value, gefuehl: m ? Number(m) : null, wie: $("rWie").value, mit: $("rMit").value, idee: $("rIdee").value, insta: $("rInsta").checked, story: $("rStory").checked });
+      if (!r || !r.ok) { $("rErr").textContent = r && r.error === "pin" ? "PIN abgelaufen – bitte neu anmelden." : "Speichern ging nicht. Eingaben prüfen."; return; }
+      $("dRun").close(); await reload();
+    } catch(err){ $("rErr").textContent = "Keine Verbindung – nicht gespeichert."; }
+    finally { $("rOk").disabled = false; }
+  });
+  $("rDel").onclick = async () => {
+    if (!editRun || !confirm("Diesen Lauf wirklich löschen? Das geht nicht rückgängig.")) return;
+    try { const r = await rpc("delete_run", { pin: PIN, run_id: editRun.id }); if (r && r.ok){ $("dRun").close(); await reload(); } else $("rErr").textContent = "Löschen ging nicht."; }
+    catch(err){ $("rErr").textContent = "Keine Verbindung."; }
+  };
+
+  // ---------- Notizen ----------
+  let editNote = null;
+  $("nFilt").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; nFilter = b.dataset.k; renderNotes(); });
+  function openNote(n){
+    editNote = n || null;
+    $("dNoteT").textContent = n ? "Notiz bearbeiten" : "Neue Notiz";
+    $("nThema").value = n?.thema || ""; $("nKat").value = n?.kat || (nFilter !== "Alle" ? nFilter : "Backyard"); $("nBody").value = n?.body || "";
+    $("nDel").style.display = n ? "block" : "none"; $("nErr").textContent = "";
+    $("dNote").showModal();
+  }
+  $("addNote").onclick = () => openNote(null);
+  $("noteList").addEventListener("click", e => { const c = e.target.closest(".nt"); if (!c) return; openNote((D.notes || []).find(n => Number(n.id) === Number(c.dataset.id))); });
+  $("nX").onclick = () => $("dNote").close();
+  $("fNote").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!$("nThema").value.trim()) return $("nErr").textContent = "Bitte ein Thema eingeben.";
+    try {
+      const r = await rpc("priv_save_note", { pin: PIN, note_id: editNote ? editNote.id : null, thema: $("nThema").value, kat: $("nKat").value, body: $("nBody").value });
+      if (!r || !r.ok) return $("nErr").textContent = "Speichern ging nicht.";
+      $("dNote").close(); await reload();
+    } catch(err){ $("nErr").textContent = "Keine Verbindung – nicht gespeichert."; }
+  });
+  $("nDel").onclick = async () => {
+    if (!editNote || !confirm("Diese Notiz wirklich löschen?")) return;
+    try { const r = await rpc("priv_delete_note", { pin: PIN, note_id: editNote.id }); if (r && r.ok){ $("dNote").close(); await reload(); } }
+    catch(err){ $("nErr").textContent = "Keine Verbindung."; }
+  };
+
+  // ---------- Etappen ----------
+  async function saveStage(card){
+    const n = Number(card.dataset.n), g = f => card.querySelector(`[data-f="${f}"]`);
+    const r = await rpc("priv_save_stage", { pin: PIN, stage_n: n, gebucht: !!g("gebucht")?.checked, spaet: !!g("spaet")?.checked, paket: !!g("paket")?.checked,
+      unterkunft: g("unterkunft")?.value || "", notiz: g("notiz").value });
+    const s = card.querySelector(".saved");
+    s.textContent = r && r.ok ? "✓ gespeichert" : "Nicht gespeichert"; s.style.color = r && r.ok ? "" : "var(--red)";
+    if (r && r.ok){ const st = (D.stages || []).find(x => x.n === n); if (st){ st.gebucht = !!g("gebucht")?.checked; st.spaet = !!g("spaet")?.checked; st.paket = !!g("paket")?.checked; st.unterkunft = g("unterkunft")?.value || ""; st.notiz = g("notiz").value; } }
+    setTimeout(() => { s.textContent = ""; }, 2500);
+  }
+  $("stList").addEventListener("change", e => { const c = e.target.closest(".st"); if (!c) return;
+    if (e.target.type === "checkbox") e.target.closest("label").classList.toggle("on", e.target.checked);
+    saveStage(c).catch(() => { c.querySelector(".saved").textContent = "Keine Verbindung"; }); });
+
+  initGate();
+})();
+</script>
+</body>
+</html>
