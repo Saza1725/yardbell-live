@@ -24,8 +24,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@1,700;1,900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@6.0.1/latin-400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@6.0.1/latin-800.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@6.0.1/latin-700-italic.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@6.0.1/latin-900-italic.css">
 <style>
   :root{
     --bg:#0e0e0f; --card:#18181a; --line:#2a2a2d; --txt:#f2f2f2; --mut:#9a9a9a;
@@ -225,6 +224,21 @@
   #cdlg .gh{background:transparent;border:1px solid var(--line);color:var(--txt)}
   #cdlg .err{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}
   #cdlg .hint{font-size:12px;color:var(--mut);margin-top:10px}
+  /* Impressum / Datenschutz */
+  .legal-links{font-size:13px;color:var(--mut)}
+  .legal-links a{color:var(--mut)}
+  #gate .legal-links{margin-top:10px}
+  #legal{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--bg);color:var(--txt)}
+  #legal .lw{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px 60px;height:100%;overflow-y:auto}
+  #legal .lt{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:8px 0 12px;border-bottom:1px solid var(--line)}
+  #legal .lt nav{display:flex;gap:6px}
+  #legal .lt button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:800;cursor:pointer}
+  #legal .lt button[aria-selected=true]{background:var(--org);border-color:var(--org);color:#fff}
+  #legal h2{font:30px/1.1 Anton,sans-serif;font-weight:400;margin:22px 0 10px}
+  #legal h3{font-size:16px;margin:20px 0 6px}
+  #legal p,#legal li{line-height:1.6;color:#ddd;font-size:15px}
+  #legal ul{padding-left:20px}
+  #legal a{color:#ff8a3d}
 </style>
 </head>
 <body>
@@ -240,6 +254,7 @@
   <p>Gib den Live-Code ein, den dir der Läufer geschickt hat. Er steht auf seiner Uhr unter „LIVE“.</p>
   <input id="codeIn" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
   <button id="go">Live folgen</button>
+  <div class="legal-links"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></div>
 </section>
 
 <div id="app">
@@ -288,7 +303,7 @@
       </div>
       <details id="lapsBox"><summary>RUNDENZEITEN</summary><table id="laps"></table></details>
       <div id="inst"></div>
-      <div class="foot"><span id="upd">Warte auf Daten …</span><a href="#" id="change">Code ändern</a></div>
+      <div class="foot"><span id="upd">Warte auf Daten …</span><a href="#" id="change">Code ändern</a> <span class="legal-links">· <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></span></div>
     </div>
   </main>
   <section id="chal" role="tabpanel"><div class="cw">
@@ -315,6 +330,7 @@
     <div class="ctop"><h2>Alle Läufe</h2><button class="cadd" id="cAdd">+ Lauf eintragen</button></div>
     <table><thead><tr><th>Datum</th><th>Lauf</th><th>Art</th><th style="text-align:right">km</th><th></th></tr></thead><tbody id="cRows"><tr><td colspan="5" class="cempty">Lade …</td></tr></tbody></table>
     <div class="cfoot">Einträge macht nur Sascha mit seiner PIN.</div>
+    <div class="cfoot legal-links"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></div>
   </div></section>
   <dialog id="cdlg"><form id="cFrm">
     <h3 id="cTitle">Lauf eintragen</h3>
@@ -350,6 +366,65 @@
     <div class="bt"><div class="lbl" id="bL2">Kilometer</div><div class="v num" id="bKm">–</div></div>
   </div>
 </div>
+<dialog id="legal" aria-label="Impressum und Datenschutz"><div class="lw">
+  <div class="lt"><nav><button id="lgImp" aria-selected="true">IMPRESSUM</button><button id="lgDs" aria-selected="false">DATENSCHUTZ</button></nav><button id="lgClose">SCHLIESSEN</button></div>
+  <section id="lgImpBody">
+    <h2>Impressum</h2>
+    <h3>Angaben gemäß § 5 DDG</h3>
+    <p>Sascha Carrasco Nagusch<br>c/o IP-Management #11554<br>Ludwig-Erhard-Str. 18<br>20459 Hamburg</p>
+    <h3>Kontakt</h3>
+    <p>E-Mail: <a href="mailto:kontakt@you-vs-you.online">kontakt@you-vs-you.online</a></p>
+    <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
+    <p>Sascha Carrasco Nagusch, Anschrift wie oben.</p>
+    <h3>Spendenaktion</h3>
+    <p>Die Spendenaktion „Jeder Meter zählt“ wird über die DZNE Stiftung abgewickelt. Spenden gehen direkt an die Stiftung, nicht an den Betreiber dieser Seite.</p>
+    <h3>Haftung für Links</h3>
+    <p>Diese Seite enthält Links zu Angeboten Dritter. Für deren Inhalte ist der jeweilige Anbieter verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden solche Links umgehend entfernt.</p>
+  </section>
+  <section id="lgDsBody" hidden>
+    <h2>Datenschutzerklärung</h2>
+    <h3>1. Verantwortlicher</h3>
+    <p>Sascha Carrasco Nagusch, c/o IP-Management #11554, Ludwig-Erhard-Str. 18, 20459 Hamburg<br>E-Mail: <a href="mailto:kontakt@you-vs-you.online">kontakt@you-vs-you.online</a></p>
+    <h3>2. Grundsatz</h3>
+    <p>Diese Seite setzt keine Cookies, nutzt kein Tracking, keine Analyse-Werkzeuge und keine Werbung. Du musst dich nicht anmelden. Beim Aufruf werden technisch notwendig Verbindungen zu den unten genannten Diensten aufgebaut; dabei wird deine IP-Adresse übertragen. Rechtsgrundlage ist das berechtigte Interesse an einer funktionierenden, sicheren Seite (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <h3>3. Hosting: GitHub Pages</h3>
+    <p>Die Seite liegt bei GitHub Pages (GitHub B.V., Niederlande / GitHub Inc., USA). GitHub verarbeitet beim Aufruf Server-Protokolle mit IP-Adresse, Zeitpunkt und aufgerufener Datei, um die Seite auszuliefern und vor Missbrauch zu schützen. Eine Übermittlung in die USA ist möglich; GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Mehr: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+    <h3>4. Schriftarten und Programmbibliotheken</h3>
+    <p>Schriften (Anton, Inter, Playfair Display) und Programmbibliotheken (Leaflet, MapLibre, Supabase) werden über die Dienste jsDelivr und unpkg geladen. Dabei wird deine IP-Adresse an deren Server übertragen. Google Fonts wird nicht verwendet.</p>
+    <h3>5. Karten</h3>
+    <p>Karten und Luftbilder kommen von Esri (ArcGIS Online, Esri Inc., USA) sowie von OpenStreetMap (OpenStreetMap Foundation, Vereinigtes Königreich). Für die Kartenkacheln wird deine IP-Adresse an diese Anbieter übertragen.</p>
+    <h3>6. Livedaten des Läufers</h3>
+    <p>Während eines Laufs sendet die Uhr des Läufers Position, Kilometer und Zeit über den Dienst ntfy.sh. Die Seite ruft diese Daten dort ab; dabei wird deine IP-Adresse an ntfy.sh übertragen. Es werden nur Daten des Läufers selbst gezeigt, und auch nur Punkte entlang der Strecke.</p>
+    <h3>7. Zuschauerzähler und 3000-km-Challenge: Supabase</h3>
+    <p>Für den Zähler „schauen gerade zu“ und die Liste der Läufe nutzt die Seite Supabase (Supabase Inc., Server in Frankfurt am Main). Für den Zähler bekommt jeder geöffnete Tab eine zufällige Kennung ohne Bezug zu deiner Person; sie verschwindet, sobald du die Seite schließt. Gespeichert wird nur die höchste Zuschauerzahl, ohne personenbezogene Daten. Die Challenge-Liste enthält nur die Läufe des Seitenbetreibers.</p>
+    <h3>8. Speicher in deinem Browser</h3>
+    <p>Die Seite merkt sich im lokalen Speicher deines Browsers (localStorage) Einstellungen wie den Live-Code, die große Ansicht oder ob ein Hinweis ausgeblendet wurde. Diese Angaben verlassen dein Gerät nicht und lassen sich über die Browsereinstellungen löschen.</p>
+    <h3>9. Kontakt per E-Mail</h3>
+    <p>Schreibst du eine E-Mail, werden deine Angaben nur zur Bearbeitung deiner Anfrage verwendet (Art. 6 Abs. 1 lit. b und f DSGVO) und danach gelöscht, soweit keine Aufbewahrungspflicht besteht.</p>
+    <h3>10. Deine Rechte</h3>
+    <ul><li>Auskunft (Art. 15 DSGVO)</li><li>Berichtigung (Art. 16 DSGVO)</li><li>Löschung (Art. 17 DSGVO)</li><li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li><li>Datenübertragbarkeit (Art. 20 DSGVO)</li><li>Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO)</li><li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO)</li></ul>
+    <p>Stand: Dezember 2026</p>
+  </section>
+</div></dialog>
+<script>
+{ // Impressum / Datenschutz – eigenständig, funktioniert auch ohne Live-Code
+  const d = document.getElementById("legal");
+  const show = w => {
+    const imp = w === "impressum";
+    document.getElementById("lgImpBody").hidden = !imp; document.getElementById("lgDsBody").hidden = imp;
+    document.getElementById("lgImp").setAttribute("aria-selected", imp); document.getElementById("lgDs").setAttribute("aria-selected", !imp);
+    if (!d.open) d.showModal();
+    d.querySelector(".lw").scrollTop = 0;
+  };
+  const fromHash = () => { const h = location.hash.slice(1); if (h === "impressum" || h === "datenschutz") show(h); };
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="#impressum"],a[href="#datenschutz"]'); if (!a) return; e.preventDefault(); show(a.getAttribute("href").slice(1)); });
+  document.getElementById("lgImp").onclick = () => show("impressum");
+  document.getElementById("lgDs").onclick = () => show("datenschutz");
+  document.getElementById("lgClose").onclick = () => { d.close(); if (/^#(impressum|datenschutz)$/.test(location.hash)) window.history.replaceState(null, "", location.pathname + location.search); };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+}
+</script>
 <canvas id="conf"></canvas>
 
 <script>
