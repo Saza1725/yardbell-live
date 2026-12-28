@@ -27,7 +27,7 @@
   .top a{color:var(--mut);font-size:13px}
   .view{display:none}.view.on{display:block}
   nav.tb{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121213f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-  nav.tb button{flex:1;background:none;border:0;color:var(--mut);font:700 11px/1.2 Inter;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
+  nav.tb button{flex:1;min-width:0;background:none;border:0;color:var(--mut);font:700 11px/1.2 Inter;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
   nav.tb button i{font-style:normal;font-size:21px}
   nav.tb button.on{color:var(--org)}
   .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 14px}
@@ -83,6 +83,16 @@
   .del{background:transparent;border:1px solid #5a2222;color:var(--red);margin-top:10px;width:100%;min-height:44px;border-radius:12px;font:800 14px Inter;cursor:pointer}
   .err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
   .hint{font-size:12px;color:var(--mut);margin-top:10px}
+  details.mo{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
+  details.mo>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  details.mo>summary::-webkit-details-marker{display:none}
+  details.mo>summary b{font:400 22px/1.1 Anton,sans-serif}
+  details.mo>summary span{color:var(--org);font-weight:800;white-space:nowrap}
+  details.mo .in{padding:0 16px 14px}
+  .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .yd h2{margin-top:0}
+  .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--org)}
   #gate{min-height:80vh;display:flex;flex-direction:column;justify-content:center;max-width:380px;margin:0 auto;padding:24px}
   #gate h1{margin-bottom:6px}
   #gate .pr{width:100%;min-height:52px;border-radius:14px;font:800 16px Inter;margin-top:16px;cursor:pointer}
@@ -120,6 +130,18 @@
   <table><thead><tr><th>Woche</th><th class="r">km</th><th class="r">Soll</th><th class="r">Rest</th></tr></thead><tbody id="wkRows"></tbody></table>
 </div></section>
 
+<section class="view" id="vMon"><div class="wrap">
+  <div class="top"><h1>Monate <span class="lock">🔒 NUR DU</span></h1></div>
+  <p class="mut">km kommen automatisch aus deinen Läufen. Texte werden beim Verlassen eines Feldes gespeichert.</p>
+  <div id="monList" style="margin-top:12px"></div>
+</div></section>
+
+<section class="view" id="vYard"><div class="wrap">
+  <div class="top"><h1>Backyard <span class="lock">🔒 NUR DU</span></h1></div>
+  <p class="mut">Eine Seite je Backyard. Wird beim Verlassen eines Feldes gespeichert.</p>
+  <div id="ydList" style="margin-top:12px"></div>
+</div></section>
+
 <section class="view" id="vNotes"><div class="wrap">
   <div class="top"><h1>Notizen <span class="lock">🔒 NUR DU</span></h1></div>
   <div class="filt" id="nFilt"></div>
@@ -129,13 +151,15 @@
 
 <section class="view" id="vFin"><div class="wrap">
   <div class="top"><h1>Kiel → Oberstdorf <span class="lock">🔒 NUR DU</span></h1></div>
-  <p class="mut">951,7 km · 08.–16.09.2027 · Ziel Heini-Klopfer-Skiflugschanze. Haken werden sofort gespeichert.</p>
+  <p class="mut">951,7 km · 08.–16.09.2027 · Ziel Heini-Klopfer-Skiflugschanze. Alles ist bearbeitbar: Haken sofort, Texte beim Verlassen des Feldes.</p>
   <div id="stList" style="margin-top:12px"></div>
 </div></section>
 </div>
 
 <nav class="tb" id="tb" style="display:none">
   <button class="on" data-v="vLog"><i>🏃</i>Logbuch</button>
+  <button data-v="vMon"><i>📅</i>Monate</button>
+  <button data-v="vYard"><i>🔁</i>Backyard</button>
   <button data-v="vNotes"><i>📝</i>Notizen</button>
   <button data-v="vFin"><i>🏔️</i>Finale</button>
   <button id="lockBtn"><i>🔐</i>Sperren</button>
@@ -188,7 +212,7 @@
   const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
   const fmtD = s => { const d = new Date(s + "T12:00:00"); return WD[d.getDay()] + " " + s.slice(8) + "." + s.slice(5,7) + "."; };
 
-  let db = null, PIN = store.get("yb_pin") || sessionStorage.getItem("yb_pin_s") || "", D = { runs: [], notes: [], stages: [] }, nFilter = "Alle";
+  let db = null, PIN = store.get("yb_pin") || sessionStorage.getItem("yb_pin_s") || "", D = { runs: [], notes: [], stages: [], months: [], events: [] }, nFilter = "Alle";
 
   function loadDb(){
     return new Promise((res, rej) => {
@@ -261,7 +285,7 @@
   });
 
   // ---------- Darstellung ----------
-  function renderAll(){ renderRuns(); renderNotes(); renderStages(); }
+  function renderAll(){ renderRuns(); renderNotes(); renderStages(); renderMonths(); renderYards(); }
   const mood = n => n ? `<span class="mood">${[1,2,3,4,5].map(i => `<i class="${i <= n ? "f" : ""}"></i>`).join("")}</span>` : "";
   function renderRuns(){
     const runs = D.runs || [];
@@ -296,16 +320,90 @@
   }
   function renderStages(){
     const S = Object.fromEntries((D.stages || []).map(s => [s.n, s]));
-    $("stList").innerHTML = STAGES.map(([n, d, t, km, tip]) => { const s = S[n] || {}; const last = n === 9;
-      return `<div class="card st" data-n="${n}"><div class="h"><b>${n} · ${t}</b><span class="mut">${d} · ${deN(km,1)} km</span></div>
-      <div class="mut" style="margin-top:4px">${esc(tip)}</div>
-      ${last ? "" : `<div class="chks">
-        <label class="${s.gebucht ? "on" : ""}"><input type="checkbox" data-f="gebucht" ${s.gebucht ? "checked" : ""}> gebucht</label>
-        <label class="${s.spaet ? "on" : ""}"><input type="checkbox" data-f="spaet" ${s.spaet ? "checked" : ""}> späte Anreise ok</label>
-        <label class="${s.paket ? "on" : ""}"><input type="checkbox" data-f="paket" ${s.paket ? "checked" : ""}> Paket da</label></div>
-      <input class="inp" data-f="unterkunft" placeholder="Gebuchte Unterkunft" value="${esc(s.unterkunft || "")}" maxlength="300">`}
-      <textarea data-f="notiz" placeholder="Notiz" maxlength="4000" style="min-height:56px">${esc(s.notiz || "")}</textarea><div class="saved"></div></div>`; }).join("");
+    let cum = 0;
+    $("stList").innerHTML = STAGES.map(([n, d, t, km0]) => { const s = S[n] || {}; const last = n === 9;
+      const km = s.km != null ? Number(s.km) : km0; cum += km;
+      const ck = (f, l) => `<label class="${s[f] ? "on" : ""}"><input type="checkbox" data-f="${f}" ${s[f] ? "checked" : ""}> ${l}</label>`;
+      return `<div class="card st" data-n="${n}"><div class="h"><b>${n} · ${esc(s.ort || t)}</b><span class="mut">${d} · ${deN(km,1)} km · bei km ${deN(cum,0)}</span></div>
+      <div class="r2" style="grid-template-columns:2.2fr 1fr"><div><label class="l">Etappe (von → nach)</label><input class="inp" data-f="ort" value="${esc(s.ort || t)}" maxlength="120"></div>
+        <div><label class="l">km</label><input class="inp" data-f="km" inputmode="decimal" value="${esc(String(km).replace(".", ","))}"></div></div>
+      ${last ? "" : `<div class="chks">${ck("angefragt","angefragt")}${ck("gebucht","gebucht")}${ck("spaet","späte Anreise ok")}${ck("paket","Paket da")}</div>
+      <label class="l">Gebuchte Unterkunft</label><input class="inp" data-f="unterkunft" placeholder="Name, Adresse, Code" value="${esc(s.unterkunft || "")}" maxlength="300">`}
+      <label class="l">Stand / Kontakte</label><textarea data-f="tipp" maxlength="1000" style="min-height:56px">${esc(s.tipp || "")}</textarea>
+      <label class="l">Notiz</label><textarea data-f="notiz" maxlength="4000" style="min-height:56px">${esc(s.notiz || "")}</textarea><div class="saved"></div></div>`; }).join("");
   }
+
+  // ---------- Monate ----------
+  const MONN = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September"];
+  function renderMonths(){
+    const M = Object.fromEntries((D.months || []).map(x => [x.m, x]));
+    const runs = (D.runs || []).filter(r => r.run_date >= C0 && r.run_date <= C1);
+    const sN = dayN(C0), eN = dayN(C1), ND = eN - sN + 1, cur = new Date().getMonth() + 1, yr = new Date().getFullYear();
+    $("monList").innerHTML = MONN.map((name, i) => { const m = i + 1, x = M[m] || {};
+      const fN = Math.max(sN, dayN(`2027-${String(m).padStart(2,"0")}-01`)), lN = Math.min(eN, dayN(m === 12 ? "2028-01-01" : `2027-${String(m+1).padStart(2,"0")}-01`) - 1);
+      const days = lN - fN + 1, ziel = days * GOAL / ND, soll = (lN - sN + 1) * GOAL / ND;
+      const kmM = runs.filter(r => { const n = dayN(r.run_date); return n >= fN && n <= lN; }).reduce((a,r) => a + Number(r.km), 0);
+      const kmG = runs.filter(r => dayN(r.run_date) <= lN).reduce((a,r) => a + Number(r.km), 0);
+      let wk = ""; for (let a = sN; a <= eN; a += 7){ const d = new Date(a*864e5); if (d.getUTCMonth()+1 !== m) continue;
+        const b = Math.min(a+6, eN), k = runs.filter(r => { const n = dayN(r.run_date); return n >= a && n <= b; }).reduce((s,r) => s + Number(r.km), 0);
+        const cu = runs.filter(r => dayN(r.run_date) <= b).reduce((s,r) => s + Number(r.km), 0);
+        wk += `<tr><td>KW ${Math.floor((a-sN)/7)+1} · ab ${String(d.getUTCDate()).padStart(2,"0")}.${String(m).padStart(2,"0")}.</td><td class="r">${deN(k,1)}</td><td class="r">${deN(cu,1)}</td></tr>`; }
+      const open = (yr === 2027 && m === cur) || (yr < 2027 && m === 1) ? "open" : "";
+      const pct = Math.min(100, ziel ? kmM / ziel * 100 : 0);
+      return `<details class="mo" data-m="${m}" ${open}><summary><b>${name} 2027</b><span>${deN(kmM,1)} / ${deN(ziel)} km</span></summary><div class="in">
+        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="kpis"><div><span>Tage</span><b>${days}</b></div><div><span>Monatsziel</span><b>${deN(ziel)} km</b></div><div><span>Soll Monatsende</span><b>${deN(soll)} km</b></div></div>
+        <div class="kpis"><div><span>Geschafft</span><b class="o">${deN(kmM,1)}</b></div><div><span>Gesamt</span><b>${deN(kmG,1)}</b></div><div><span>Rest</span><b>${deN(Math.max(0,GOAL-kmG),1)}</b></div></div>
+        <table><thead><tr><th>Woche</th><th class="r">km Woche</th><th class="r">km gesamt</th></tr></thead><tbody>${wk}</tbody></table>
+        <label class="l">Bester Lauf des Monats</label><textarea data-f="bester" maxlength="2000" style="min-height:56px">${esc(x.bester || "")}</textarea>
+        <label class="l">Was lief schlecht – was ändere ich?</label><textarea data-f="schlecht" maxlength="4000">${esc(x.schlecht || "")}</textarea>
+        <div class="r2"><div><label class="l">Spendenstand €</label><input class="inp" data-f="spenden" inputmode="decimal" value="${x.spenden != null ? esc(String(x.spenden).replace(".", ",")) : ""}"></div>
+          <div><label class="l">Neue Spender</label><input class="inp" data-f="spender" inputmode="numeric" value="${x.spender ?? ""}"></div></div>
+        <label class="l">Notizen zum Monat</label><textarea data-f="notiz" maxlength="4000">${esc(x.notiz || "")}</textarea>
+        <div class="saved"></div></div></details>`; }).join("");
+  }
+
+  // ---------- Backyard ----------
+  const YARDS = [["lms","Last Man Standing","Sa 20.03.2027 · so weit es geht"],["oschersleben","Backyard Oschersleben","96 Std. · so viele Runden wie möglich"],["hof","Backyard Hof","36 Std. · so viele Runden wie möglich"]];
+  function renderYards(){
+    const Ev = Object.fromEntries((D.events || []).map(x => [x.slug, x]));
+    const runs = (D.runs || []).filter(r => r.run_date >= C0 && r.run_date <= C1);
+    $("ydList").innerHTML = YARDS.map(([k, name, sub]) => { const x = Ev[k] || {};
+      const gs = x.datum ? runs.filter(r => r.run_date <= x.datum).reduce((a,r) => a + Number(r.km), 0) : null;
+      const inp = (f, l, im) => `<div><label class="l">${l}</label><input class="inp" data-f="${f}" ${im ? `inputmode="${im}"` : ""} value="${x[f] != null ? esc(String(x[f]).replace(/^(\d+)\.(\d+)$/, "$1,$2")) : ""}"></div>`;
+      const ta = (f, l) => `<label class="l">${l} 🔒</label><textarea data-f="${f}" maxlength="6000">${esc(x[f] || "")}</textarea>`;
+      const ck = (f, l) => `<label><input type="checkbox" data-f="${f}" ${x[f] ? "checked" : ""}> ${l}</label>`;
+      return `<div class="card yd" data-k="${k}"><h2>${name}</h2><div class="mut">${sub}</div>
+        <div class="r2"><div><label class="l">Datum</label><input class="inp" type="date" data-f="datum" value="${esc(x.datum || "")}"></div>${inp("runden","Runden","numeric")}</div>
+        <div class="r3">${inp("km","km","decimal")}${inp("zeit","Zeit")}${inp("platz","Platz")}</div>
+        ${gs != null ? `<div class="kpis k4"><div><span>Gesamt bis zu diesem Tag</span><b>${deN(gs,1)} km</b></div><div><span>Rest bis 3.000</span><b class="o">${deN(Math.max(0,GOAL-gs),1)} km</b></div></div>` : ""}
+        <div class="r3">${inp("wetter","Wetter")}${inp("schuhe","Schuhe")}${inp("verpflegung","Verpflegung")}</div>
+        <label class="l">Gefühl</label><div class="seg" data-f="gefuehl">${[1,2,3,4,5].map(i => `<button type="button" data-v="${i}" class="${Number(x.gefuehl) === i ? "on" : ""}">${i}</button>`).join("")}</div>
+        ${ta("wie","Wie lief's?")}${ta("tief","Tiefpunkt – und was mich rausgeholt hat")}${ta("mit","Was nehme ich mit?")}
+        <div class="ck">${ck("website","Website")}${ck("insta","Instagram gepostet")}${ck("story","Story")}</div>
+        <div class="saved"></div></div>`; }).join("");
+  }
+
+  async function saveBox(card, fn, args){
+    const s = card.querySelector(".saved");
+    try {
+      const r = await rpc(fn, args);
+      s.textContent = r && r.ok ? "✓ gespeichert" : (r && r.error === "pin" ? "PIN abgelaufen – bitte neu anmelden" : "Nicht gespeichert – Eingabe prüfen");
+      s.style.color = r && r.ok ? "" : "var(--red)";
+      if (r && r.ok){ const rr = await rpc("priv_get", { pin: PIN }); if (rr && rr.ok){ D = rr; } }
+    } catch(e){ s.textContent = "Keine Verbindung – nicht gespeichert"; s.style.color = "var(--red)"; }
+    setTimeout(() => { s.textContent = ""; }, 3000);
+  }
+  const collect = card => { const o = {}; card.querySelectorAll("[data-f]").forEach(el => {
+    if (el.classList.contains("seg")) { const b = el.querySelector("button.on"); o[el.dataset.f] = b ? b.dataset.v : ""; }
+    else o[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; }); return o; };
+  $("monList").addEventListener("change", e => { const c = e.target.closest("details.mo"); if (!c) return;
+    saveBox(c, "priv_save_month", { pin: PIN, month_n: Number(c.dataset.m), data: collect(c) }); });
+  $("ydList").addEventListener("change", e => { const c = e.target.closest(".yd"); if (!c) return;
+    saveBox(c, "priv_save_event", { pin: PIN, ev_slug: c.dataset.k, data: collect(c) }); });
+  $("ydList").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return;
+    const sg = b.parentElement, was = b.classList.contains("on"); sg.querySelectorAll("button").forEach(x => x.classList.remove("on")); if (!was) b.classList.add("on");
+    const c = b.closest(".yd"); saveBox(c, "priv_save_event", { pin: PIN, ev_slug: c.dataset.k, data: collect(c) }); });
 
   // ---------- Läufe ----------
   let editRun = null;
@@ -378,18 +476,9 @@
   };
 
   // ---------- Etappen ----------
-  async function saveStage(card){
-    const n = Number(card.dataset.n), g = f => card.querySelector(`[data-f="${f}"]`);
-    const r = await rpc("priv_save_stage", { pin: PIN, stage_n: n, gebucht: !!g("gebucht")?.checked, spaet: !!g("spaet")?.checked, paket: !!g("paket")?.checked,
-      unterkunft: g("unterkunft")?.value || "", notiz: g("notiz").value });
-    const s = card.querySelector(".saved");
-    s.textContent = r && r.ok ? "✓ gespeichert" : "Nicht gespeichert"; s.style.color = r && r.ok ? "" : "var(--red)";
-    if (r && r.ok){ const st = (D.stages || []).find(x => x.n === n); if (st){ st.gebucht = !!g("gebucht")?.checked; st.spaet = !!g("spaet")?.checked; st.paket = !!g("paket")?.checked; st.unterkunft = g("unterkunft")?.value || ""; st.notiz = g("notiz").value; } }
-    setTimeout(() => { s.textContent = ""; }, 2500);
-  }
   $("stList").addEventListener("change", e => { const c = e.target.closest(".st"); if (!c) return;
     if (e.target.type === "checkbox") e.target.closest("label").classList.toggle("on", e.target.checked);
-    saveStage(c).catch(() => { c.querySelector(".saved").textContent = "Keine Verbindung"; }); });
+    saveBox(c, "priv_save_stage2", { pin: PIN, stage_n: Number(c.dataset.n), data: collect(c) }); });
 
   initGate();
 })();
