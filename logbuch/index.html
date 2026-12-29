@@ -192,7 +192,7 @@
 <dialog id="dNote"><form id="fNote" method="dialog">
   <h3 id="dNoteT">Notiz</h3>
   <label class="l">Thema</label><input class="inp" id="nThema" maxlength="200" required placeholder="z. B. Verpflegung Backyard Hof">
-  <label class="l">Für</label><select id="nKat"><option>Backyard</option><option>Kiel → Oberstdorf</option><option>Content</option><option>Training</option><option>Sonstiges</option></select>
+  <label class="l">Für</label><select id="nKat"><option>Essen → Ahlen</option><option>Backyard</option><option>Kiel → Oberstdorf</option><option>Content</option><option>Training</option><option>Sonstiges</option></select>
   <label class="l">Text 🔒</label><textarea id="nBody" style="min-height:160px" maxlength="10000"></textarea>
   <div class="err" id="nErr"></div>
   <div class="bt"><button type="button" class="gh" id="nX">Abbrechen</button><button type="submit" class="pr">Speichern</button></div>
@@ -204,7 +204,7 @@
   const SB_URL = "https://petkkjoobaoegmpusgws.supabase.co";
   const SB_KEY = "sb_publishable_3o_6W_Lsksmu2Wcj3w4bLA_vpxxvcjU";
   const GOAL = 3000, C0 = "2027-01-04", C1 = "2027-09-16";
-  const KATS = ["Backyard","Kiel → Oberstdorf","Content","Training","Sonstiges"];
+  const KATS = ["Essen → Ahlen","Backyard","Kiel → Oberstdorf","Content","Training","Sonstiges"];
   const STAGES = [[1,"08.09.","Kiel Hbf → Hanstedt",138.0,"Pension Inselmann (Ollsen) · Kleine Pension Hanstedt"],[2,"09.09.","Hanstedt → Sehnde",117.0,"Hotel Hennies Sehnde · Apart-Hotel Sehnde"],[3,"10.09.","Sehnde → Göttingen",104.5,"Jugendherberge Göttingen (bis 24 Uhr) · BoxHotel"],[4,"11.09.","Göttingen → Bad Salzungen",110.4,"Pension Morgenweck · Pension Stegmann"],[5,"12.09.","Bad Salzungen → Schweinfurt",113.4,"Stadtvilla Budget (Check-in rund um die Uhr) · B&B City"],[6,"13.09.","Schweinfurt → Feuchtwangen",113.7,"Pension Zur Linde · Gasthof Wilder Mann"],[7,"14.09.","Feuchtwangen → Günzburg",110.3,"Yebs Hotel · Hotel Garni Günzburg"],[8,"15.09.","Günzburg → Kempten",95.8,"smartMotel (bis 3 Uhr) · B&B Kempten"],[9,"16.09.","Kempten → Skiflugschanze",48.6,"Ziel"]];
   const $ = id => document.getElementById(id);
   const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
