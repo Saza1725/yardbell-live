@@ -44,6 +44,10 @@
   .ent .q{font-size:12px;font-weight:800;color:var(--mut);margin-top:8px}
   .ent p,.nt p{font-size:14px;color:#ddd;white-space:pre-wrap}
   .mood{display:inline-flex;gap:3px}.mood i{width:10px;height:10px;border-radius:50%;background:#333;display:inline-block}.mood i.f{background:var(--org)}
+  .nck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14px;color:#ddd;border-top:1px solid var(--line)}
+  .nck .bx{flex:0 0 22px;height:22px;border:2px solid #666;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0b0b0c}
+  a.tel{color:#ff8a3d;font-weight:700;text-decoration:none;white-space:nowrap}
+  .nck.on .bx{background:#e0660f;border-color:#e0660f}.nck.on span:last-child{color:var(--mut);text-decoration:line-through}
   .tag{font:800 11px/1 Inter;padding:4px 8px;border-radius:99px;background:var(--line);color:#ccc}
   .tag.ev{background:rgba(224,102,15,.2);color:#ff8a3d}
   .addb{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--org);color:#fff;font:800 16px Inter;cursor:pointer;margin-bottom:12px}
@@ -313,10 +317,33 @@
     }
     $("wkRows").innerHTML = rows.reverse().join("") || '<tr><td colspan="4" class="empty">Ab 04.01.2027</td></tr>';
   }
+  // Zeilen mit ☐ / ✅ am Anfang lassen sich direkt in der Liste abhaken
+  const telL = h => h.replace(/(?<![\d.])(0\d{2,4} \d{3,12})(?![\d.])/g, (m) => `<a class="tel" href="tel:${m.replace(/\s/g, "")}">${m}</a>`);
+  function noteBody(t){
+    const out = []; let buf = [];
+    const flush = () => { if (buf.length) { out.push(`<p>${telL(esc(buf.join("\n")))}</p>`); buf = []; } };
+    t.split("\n").forEach((ln, i) => {
+      const m = ln.match(/^\s*(☐|✅)\s?(.*)$/);
+      if (!m) { buf.push(ln); return; }
+      flush();
+      out.push(`<div class="nck${m[1] === "✅" ? " on" : ""}" data-l="${i}"><span class="bx">${m[1] === "✅" ? "✓" : ""}</span><span>${telL(esc(m[2]))}</span></div>`);
+    });
+    flush();
+    return out.join("");
+  }
+  async function toggleLine(n, li){
+    const lines = n.body.split("\n"), ln = lines[li];
+    lines[li] = /^\s*✅/.test(ln) ? ln.replace("✅", "☐") : ln.replace("☐", "✅");
+    const old = n.body; n.body = lines.join("\n"); renderNotes();
+    try {
+      const r = await rpc("priv_save_note", { pin: PIN, note_id: n.id, thema: n.thema, kat: n.kat, body: n.body });
+      if (!r || !r.ok) throw 0;
+    } catch(e){ n.body = old; renderNotes(); alert("Nicht gespeichert – keine Verbindung."); }
+  }
   function renderNotes(){
     $("nFilt").innerHTML = ["Alle", ...KATS].map(k => `<button class="${k === nFilter ? "on" : ""}" data-k="${esc(k)}">${esc(k)}</button>`).join("");
     const ns = (D.notes || []).filter(n => nFilter === "Alle" || n.kat === nFilter);
-    $("noteList").innerHTML = ns.length ? ns.map(n => `<div class="card nt" data-id="${Number(n.id)}"><b>${esc(n.thema)}</b><div class="m"><span class="tag">${esc(n.kat)}</span>${new Date(n.created_at).toLocaleDateString("de-DE")}</div>${n.body ? `<p>${esc(n.body)}</p>` : ""}</div>`).join("") : '<div class="empty">Noch keine Notizen.</div>';
+    $("noteList").innerHTML = ns.length ? ns.map(n => `<div class="card nt" data-id="${Number(n.id)}"><b>${esc(n.thema)}</b><div class="m"><span class="tag">${esc(n.kat)}</span>${new Date(n.created_at).toLocaleDateString("de-DE")}</div>${n.body ? noteBody(n.body) : ""}</div>`).join("") : '<div class="empty">Noch keine Notizen.</div>';
   }
   function renderStages(){
     const S = Object.fromEntries((D.stages || []).map(s => [s.n, s]));
@@ -458,7 +485,7 @@
     $("dNote").showModal();
   }
   $("addNote").onclick = () => openNote(null);
-  $("noteList").addEventListener("click", e => { const c = e.target.closest(".nt"); if (!c) return; openNote((D.notes || []).find(n => Number(n.id) === Number(c.dataset.id))); });
+  $("noteList").addEventListener("click", e => { if (e.target.closest("a.tel")) { e.stopPropagation(); return; } const k = e.target.closest(".nck"); if (k) { e.stopPropagation(); const n = (D.notes || []).find(x => Number(x.id) === Number(k.closest(".nt").dataset.id)); if (n) toggleLine(n, Number(k.dataset.l)); return; } const c = e.target.closest(".nt"); if (!c) return; openNote((D.notes || []).find(n => Number(n.id) === Number(c.dataset.id))); });
   $("nX").onclick = () => $("dNote").close();
   $("fNote").addEventListener("submit", async e => {
     e.preventDefault();
