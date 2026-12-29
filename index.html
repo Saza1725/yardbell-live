@@ -629,8 +629,22 @@
     const y = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), x = b[0] - a[0];
     return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   }
+  let no3d = false;
+  function gl3dOk(){
+    try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
+    catch(e){ return false; }
+  }
+  function drop3d(){                // 3D geht auf diesem Gerät nicht → dauerhaft Karte
+    if (no3d) return; no3d = true; view3d = false;
+    try { if (m3) m3.remove(); } catch(e){}
+    m3 = null; m3ready = false;
+    set3dVisible(false);
+  }
   function init3d(){
-    if (m3 || !window.maplibregl || !RT) return;
+    if (no3d || m3 || !RT) return;
+    if (!init3d.w) init3d.w = setTimeout(() => { if (!m3ready) drop3d(); }, 10000);   // 3D lädt nicht → Karte
+    if (!window.maplibregl) return;
+    if (!gl3dOk()) { drop3d(); return; }
     try {
       m3 = new maplibregl.Map({ container: "m3d", attributionControl: { compact: true },
         style: { version: 8, sources: { sat: { type: "raster", tileSize: 256, maxzoom: 19,
@@ -650,7 +664,7 @@
         m3ready = true;
       });
       m3.on("dragstart", () => { if (live3) live3.free = Date.now(); });
-    } catch(e) { m3 = null; }
+    } catch(e) { drop3d(); }
   }
   function setDone3(m){
     if (!m3ready) return;
@@ -674,15 +688,21 @@
     $("m3d").style.display = on ? "block" : "none";
     $("hud").style.display = on ? "block" : "none";
     $("map").style.visibility = on ? "hidden" : "visible";
-    $("viewBtn").style.display = RT ? "block" : "none";
+    $("viewBtn").style.display = RT && !no3d ? "block" : "none";
     $("replayBtn").style.display = on && RT ? "block" : "none";
     $("viewBtn").textContent = on ? "KARTE" : "3D";
     if (on && m3) setTimeout(() => m3.resize(), 30); else setTimeout(() => map.invalidateSize(), 30);
   }
   // live3 = { m, t, v, total, run } – Stand der Uhr + Tempo; dazwischen wird weich weitergerechnet
+  function liveM(now){
+    let m = live3.m;
+    if (live3.run && live3.v > 0) m = Math.min(live3.total, live3.m + live3.v * Math.min(900, now / 1000 - live3.t));
+    return m;
+  }
   function frame3(){
-    if (!m3ready || !view3d || !RT || heroOn) return;
+    if (!view3d || !RT || heroOn) return;
     const now = Date.now();
+    if (!m3ready) { if (live3) hud(liveM(now)); return; }
     if (replay) {
       const p = Math.min(1, (now - replay.t0) / replay.dur), m = replay.to * (p * p * (3 - 2 * p));
       setDone3(m); hud(m); cam3(m, 0);
@@ -690,8 +710,7 @@
       return;
     }
     if (!live3) return;
-    let m = live3.m;
-    if (live3.run && live3.v > 0) m = Math.min(live3.total, live3.m + live3.v * Math.min(900, now / 1000 - live3.t));
+    const m = liveM(now);
     setDone3(m); hud(m);
     if (!live3.free || now - live3.free > 20000) { live3.free = 0; cam3(m, 900); }
   }
@@ -707,7 +726,8 @@
     const v = r.m > 200 && el > 0 ? r.m / el : 0;
     const first = !live3;
     live3 = Object.assign(live3 || {}, { m: st === "fin" ? total : r.m, t: S.t, v, total, run });
-    if (first) { const go = () => { if (m3ready) { if (live3.m > 300) startReplay(); } else setTimeout(go, 300); }; go(); }
+    if (first) { const go = () => { if (no3d) return; if (m3ready) { if (live3.m > 300) startReplay(); } else setTimeout(go, 300); }; go(); }
+    if (!replay) hud(liveM(Date.now()));
     set3dVisible(view3d);
   }
   setInterval(frame3, 1000);
