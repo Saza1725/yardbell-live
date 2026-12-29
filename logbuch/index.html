@@ -156,7 +156,8 @@
 <section class="view" id="vFin"><div class="wrap">
   <div class="top"><h1>Kiel → Oberstdorf <span class="lock">🔒 NUR DU</span></h1></div>
   <p class="mut">951,7 km · 08.–16.09.2027 · Ziel Heini-Klopfer-Skiflugschanze. Alles ist bearbeitbar: Haken sofort, Texte beim Verlassen des Feldes.</p>
-  <div id="stList" style="margin-top:12px"></div>
+  <div id="stSum" style="margin-top:12px"></div>
+  <div id="stList"></div>
 </div></section>
 </div>
 
@@ -345,7 +346,19 @@
     const ns = (D.notes || []).filter(n => nFilter === "Alle" || n.kat === nFilter);
     $("noteList").innerHTML = ns.length ? ns.map(n => `<div class="card nt" data-id="${Number(n.id)}"><b>${esc(n.thema)}</b><div class="m"><span class="tag">${esc(n.kat)}</span>${new Date(n.created_at).toLocaleDateString("de-DE")}</div>${n.body ? noteBody(n.body) : ""}</div>`).join("") : '<div class="empty">Noch keine Notizen.</div>';
   }
+  function renderStSum(){
+    const N = (D.stages || []).filter(s => s.n < 9), nights = 8;
+    const ans = N.filter(s => s.antwort).length, book = N.filter(s => s.gebucht).length;
+    const pr = N.filter(s => s.preis != null), sum = pr.reduce((a,s) => a + Number(s.preis), 0);
+    const avg = pr.length ? sum / pr.length : 0, est = sum + avg * (nights - pr.length);
+    const all = pr.length === nights;
+    $("stSum").innerHTML = `<div class="kpis"><div><span>Antworten</span><b>${ans} / ${nights}</b></div><div><span>Gebucht</span><b>${book} / ${nights}</b></div><div><span>Preise bekannt</span><b>${pr.length} / ${nights}</b></div></div>
+      <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><span>${all ? "ENDSUMME" : "Summe bisher"}</span><b class="o">${deN(sum,2)} €</b></div>
+      <div><span>${all ? "Ø pro Nacht" : "Hochrechnung 8 Nächte"}</span><b>${pr.length ? deN(all ? avg : est,2) + " €" : "–"}</b></div></div>
+      ${all ? "" : `<p class="mut" style="margin:-6px 0 12px">Hochrechnung = Summe bisher + Ø der bekannten Preise für die fehlenden Nächte. Sobald alle 8 Preise drin sind, steht hier die Endsumme.</p>`}`;
+  }
   function renderStages(){
+    renderStSum();
     const S = Object.fromEntries((D.stages || []).map(s => [s.n, s]));
     let cum = 0;
     $("stList").innerHTML = STAGES.map(([n, d, t, km0]) => { const s = S[n] || {}; const last = n === 9;
@@ -354,8 +367,9 @@
       return `<div class="card st" data-n="${n}"><div class="h"><b>${n} · ${esc(s.ort || t)}</b><span class="mut">${d} · ${deN(km,1)} km · bei km ${deN(cum,0)}</span></div>
       <div class="r2" style="grid-template-columns:2.2fr 1fr"><div><label class="l">Etappe (von → nach)</label><input class="inp" data-f="ort" value="${esc(s.ort || t)}" maxlength="120"></div>
         <div><label class="l">km</label><input class="inp" data-f="km" inputmode="decimal" value="${esc(String(km).replace(".", ","))}"></div></div>
-      ${last ? "" : `<div class="chks">${ck("angefragt","angefragt")}${ck("gebucht","gebucht")}${ck("spaet","späte Anreise ok")}${ck("paket","Paket da")}</div>
-      <label class="l">Gebuchte Unterkunft</label><input class="inp" data-f="unterkunft" placeholder="Name, Adresse, Code" value="${esc(s.unterkunft || "")}" maxlength="300">`}
+      ${last ? "" : `<div class="chks">${ck("angefragt","angefragt")}${ck("antwort","Antwort da")}${ck("gebucht","gebucht")}${ck("spaet","späte Anreise ok")}${ck("paket","Paket ok")}</div>
+      <div class="r2" style="grid-template-columns:2.2fr 1fr"><div><label class="l">Unterkunft</label><input class="inp" data-f="unterkunft" placeholder="Name, Adresse, Code" value="${esc(s.unterkunft || "")}" maxlength="300"></div>
+        <div><label class="l">Preis €</label><input class="inp" data-f="preis" inputmode="decimal" placeholder="–" value="${s.preis != null ? esc(deN(Number(s.preis),2)) : ""}"></div></div>`}
       <label class="l">Stand / Kontakte</label><textarea data-f="tipp" maxlength="1000" style="min-height:56px">${esc(s.tipp || "")}</textarea>
       <label class="l">Notiz</label><textarea data-f="notiz" maxlength="4000" style="min-height:56px">${esc(s.notiz || "")}</textarea><div class="saved"></div></div>`; }).join("");
   }
@@ -417,7 +431,7 @@
       const r = await rpc(fn, args);
       s.textContent = r && r.ok ? "✓ gespeichert" : (r && r.error === "pin" ? "PIN abgelaufen – bitte neu anmelden" : "Nicht gespeichert – Eingabe prüfen");
       s.style.color = r && r.ok ? "" : "var(--red)";
-      if (r && r.ok){ const rr = await rpc("priv_get", { pin: PIN }); if (rr && rr.ok){ D = rr; } }
+      if (r && r.ok){ const rr = await rpc("priv_get", { pin: PIN }); if (rr && rr.ok){ D = rr; if (fn === "priv_save_stage2") renderStSum(); } }
     } catch(e){ s.textContent = "Keine Verbindung – nicht gespeichert"; s.style.color = "var(--red)"; }
     setTimeout(() => { s.textContent = ""; }, 3000);
   }
