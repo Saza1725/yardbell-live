@@ -405,7 +405,7 @@
   }
 
   // ---------- Backyard ----------
-  const YARDS = [["oschersleben","Oschersleben Backyard","Sa 20.03.2027 · 14:00 Uhr · so viele Runden wie möglich"],["hof","7. Hofer Backyard Ultra","Sa 26.06.2027 · 09:00 Uhr · so viele Runden wie möglich"]];
+  const YARDS = [["oschersleben","Oschersleben Backyard","Sa 20.03.2027 · 14:00 Uhr · so viele Runden wie möglich"],["jena","3. Jenaer Backyard","Sa 05.06.2027 · 06:00 Uhr · so viele Runden wie möglich"],["hof","7. Hofer Backyard Ultra","Sa 26.06.2027 · 09:00 Uhr · so viele Runden wie möglich"]];
   function renderYards(){
     const Ev = Object.fromEntries((D.events || []).map(x => [x.slug, x]));
     const runs = (D.runs || []).filter(r => r.run_date >= C0 && r.run_date <= C1);
