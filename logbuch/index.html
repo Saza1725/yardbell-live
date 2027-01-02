@@ -405,7 +405,7 @@
   }
 
   // ---------- Backyard ----------
-  const YARDS = [["lms","Last Man Standing","Sa 20.03.2027 · so weit es geht"],["oschersleben","Backyard Oschersleben","96 Std. · so viele Runden wie möglich"],["hof","Backyard Hof","36 Std. · so viele Runden wie möglich"]];
+  const YARDS = [["oschersleben","Oschersleben Backyard","Sa 20.03.2027 · 14:00 Uhr · so viele Runden wie möglich"],["hof","7. Hofer Backyard Ultra","Sa 26.06.2027 · 09:00 Uhr · so viele Runden wie möglich"]];
   function renderYards(){
     const Ev = Object.fromEntries((D.events || []).map(x => [x.slug, x]));
     const runs = (D.runs || []).filter(r => r.run_date >= C0 && r.run_date <= C1);
